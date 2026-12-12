@@ -70,3 +70,27 @@ lev10=lev2[lev2%10==0]; cs2=ax.contour(xx,yy,Z,levels=lev10,colors='k',linewidth
 deco(ax,Wm,Hm,'Topography: USGS 3DEP 1 m lidar DEM, hillshade + 2 m contours (10 m bold)','Elevation: USGS 3DEP 1 m DEM (MD_4County_D24), NAVD88 m. Frame = thermal mosaic footprint (rotated 31°). Map: R. Dodge.')
 plt.colorbar(im,ax=ax,fraction=0.025,pad=0.01,label='Elevation (m, NAVD88)'); save(fig,'map_rotated_topo_1m_DEM.png')
 np.save(O+'/Z.npy',Z)
+# ---- land cover (Chesapeake Bay Program 1 m LULC 2021/22, T3 2024 edition)
+if lc:
+    from matplotlib.colors import ListedColormap, BoundaryNorm
+    from matplotlib.patches import Patch
+    groups=[('Water',[10,11,12,13,14],'#2c7bb6'),
+            ('Tree canopy',[26,40,41,53,54],'#1b7837'),
+            ('Tree canopy over impervious',[23,24,25],'#7fbf7b'),
+            ('Turf / low vegetation / shrub',[27,34,35,37,38,43,44,46,51,52,61],'#d9f0a3'),
+            ('Barren / other pervious',[15,28,36,42,45,50,60],'#f6e8c3'),
+            ('Structures',[21],'#d7301f'),
+            ('Roads',[20],'#252525'),
+            ('Other impervious',[22,32],'#969696')]
+    C,A,W,H,px=warp(lc,1.0,Resampling.nearest,nod=0)
+    G=np.full(C.shape,np.nan)
+    for i,(n,vals,col) in enumerate(groups): G[np.isin(C,vals)]=i
+    G[np.isnan(G)&~np.isnan(C)&(C>0)]=3
+    Wm,Hm=W*1.0,H*1.0
+    cmap=ListedColormap([g[2] for g in groups]); norm=BoundaryNorm(np.arange(-0.5,len(groups)),len(groups))
+    fig,ax=plt.subplots(figsize=(13,5.6))
+    ax.imshow(G,extent=[0,Wm,0,Hm],cmap=cmap,norm=norm,interpolation='nearest')
+    deco(ax,Wm,Hm,'Land cover: Chesapeake Bay Program 1 m LULC, 2021/22 (cyan = air-temp walk stops)',
+         'Land cover: Chesapeake Bay Program / Chesapeake Conservancy / USGS 1 m LULC (T3 2021/22, 2024 edition), classes grouped. Frame = thermal mosaic footprint (rotated 31°). Map: R. Dodge.')
+    ax.legend(handles=[Patch(fc=g[2],ec='k',lw=0.4,label=g[0]) for g in groups],loc='upper left',bbox_to_anchor=(1.01,1),fontsize=8,frameon=False)
+    save(fig,'map_rotated_landcover_CBP_2021-22.png')
