@@ -1,0 +1,12 @@
+# Raw and partner data stay out of git (see README "Data not in this repo")
+*.tif
+*.tiff
+*.tfw
+*.zip
+*.JPG
+*.jpg
+*.heic
+*.npy
+raw/
+__pycache__/
+.DS_Store

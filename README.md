@@ -1,0 +1,48 @@
+# JF–Stony Run confluence LST transect 2026: drone thermal vs air temperature
+
+Exploratory analysis of the **July 1 2026** midday air-temperature walk (39 stops, 12:23–13:25 EDT) around Druid Lake / Reservoir Hill / the Stony Run–Jones Falls confluence, Baltimore, compared with a drone thermal survey and 1 m land cover.
+
+**Credits.** Thermal imaging: **Katie O'Meara** (drone operator; DJI Mavic 3 Thermal, flight 12:18–12:48 EDT). Air temperature: Ren Dodge (Protmex YT606 handheld, ±0.5 °C, unshielded, ~1.6 m). Land cover: Chesapeake Bay Program / Chesapeake Conservancy / USGS 1 m LULC, 2021/22 (2024 edition). Elevation: USGS 3DEP 1/3 arc-second.
+
+## Layout
+- `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c2.py`).
+- `scripts/landcover/`: land-cover fractions via the CBP ImageServer (`fetch_landcover_histograms.js`), models + cross-validation (`model.py`), figure (`figlc.py`).
+- `data/derived/`: small per-stop tables and model results.
+- `figures/`: map, calibration, land-cover model figure.
+
+Scripts are as run on 2026-12-12; input paths are hard-coded and need adapting.
+
+## Thermal calibration (summary)
+Katie's orthomosaic export is 8-bit gray (`isCalibrated=False`). 16 of the 18 sample R-JPEGs were decoded to °C (emissivity 0.95, distance 25 m, RH 50 %, reflected 36 °C), registered to the mosaic (r 0.72–0.96), and a pooled fit gave **T(°C) = 29.6 + 0.175 × gray** (R² 0.60, pixel RMSE 7.2 °C). Absolute accuracy roughly ±4–5 °C; hot roofs >60 °C are underestimated (export saturates). A native °C export from the processing software would replace this.
+
+## Land-cover model (exploratory)
+Predictors per stop: tree canopy, impervious and water fractions in 10/25/50/100 m buffers; sun/shade (from photos); minutes since walk start; DEM elevation; drone surface temperature (5 m mean, 21 stops only). OLS, leave-one-out CV (LOOCV RMSE vs a no-predictor null).
+
+| model | n | R² | LOOCV RMSE (°C) |
+|---|---|---|---|
+| null | 39 | 0 | 1.50 |
+| canopy 50 m | 39 | 0.34 | 1.24 |
+| canopy 25 m | 39 | 0.35 | 1.23 |
+| elevation | 39 | 0.40 | 1.19 |
+| null | 21 | 0 | 1.55 |
+| time + sun | 21 | 0.69 | 0.93 |
+| time + sun + canopy 50 m | 21 | 0.76 | 0.87 |
+| time + drone surface + canopy 50 m | 21 | 0.70 | 0.98 |
+| drone surface alone | 21 | 0.10 | 1.56 |
+
+Full table: `data/derived/model_comparison.csv`.
+
+**What the data support**
+- Tree canopy within ~25–50 m is the best land-cover predictor: about **−0.4 °C per +10 % canopy** (n = 39). Impervious fraction adds little. Smaller (10 m) and larger (100 m) buffers do worse.
+- **Drone surface temperature does not help predict air temperature** here (adds nothing once time is in; alone R² 0.10).
+- Time, elevation, canopy and sun/shade are tangled: the route went downhill and into canopy as the walk went on (time vs elevation r = −0.62). With n = 21–39 from one walk these effects cannot be cleanly separated; treat coefficients as descriptive, not causal.
+
+## Caveats
+Single 62-minute walk, one instrument, unshielded sensor, phone-GPS positions (several m), surface vs air at different heights, only 11 min of overlap between walk start and flight, stops 1–9/20–21/26–32 outside the thermal mosaic.
+
+## Data not in this repo
+Raw and partner data are deliberately excluded (`.gitignore`); much of it is Katie O'Meara's. They live in Ren's project folder `IALE 2027/Stony-Run-Confluence-Project/`:
+- `REN DODGE +OMEARA share/`: Katie's R-JPEGs, `2026_07_01_orthomosaic for air temp synch .zip`, 3D model (originals also in Katie's Google Drive share).
+- `04_data/air-temp-2026-07-01/`: `Temp_Location_Groups_0701.csv` and the study boundary shapefile.
+- `04_data/thermal-mosaic-2026-07-01/`: clipped gray mosaic and calibrated °C GeoTIFF (EPSG:6488).
+- Land cover: query the CBP ImageServer `cicgis.org/.../CBW_LULC_T3_2024_Edition_2/ImageServer`; elevation: `prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n40w077/`.
