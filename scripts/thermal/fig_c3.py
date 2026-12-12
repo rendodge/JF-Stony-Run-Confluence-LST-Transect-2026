@@ -22,11 +22,11 @@ plt.colorbar(sc,ax=ax,fraction=0.035,pad=0.02,label='Air temperature at stop (°
 ax.set_title("July 1 2026 drone thermal mosaic (12:18–12:48 EDT) and air-temp walk stops (12:23–13:25)\nBlue line = study boundary. 21 of 39 stops fall on the mosaic.",fontsize=10)
 ok=t[t.in_mosaic]
 tm=(pd.to_datetime(ok['Time First'])-pd.Timestamp('2026-07-01 12:23')).dt.total_seconds()/60
-sc2=ax2.scatter(ok.surface_C_5m,ok['Avg Temperature (C)'],c=tm,cmap='viridis',s=55,edgecolor='k'); plt.colorbar(sc2,ax=ax2,label='Minutes since walk start')
+sc2=ax2.scatter(ok.surface_C_5m,ok['Avg Temperature (C)'],c=ok['Avg Humidity (%)'],cmap='YlGnBu',s=55,edgecolor='k'); plt.colorbar(sc2,ax=ax2,label='Relative humidity (%)')
 for _,s in ok.iterrows(): ax2.annotate(str(s.stop),(s.surface_C_5m,s['Avg Temperature (C)']),xytext=(3,3),textcoords='offset points',fontsize=7)
 xs=np.array([ok.surface_C_5m.min(),ok.surface_C_5m.max()]); bb,aa=np.polyfit(ok.surface_C_5m,ok['Avg Temperature (C)'],1)
 ax2.plot(xs,aa+bb*xs,color='gray',lw=1,ls='--',label=f'Least-squares fit: slope {bb:.2f} °C/°C (n.s.)')
 ax2.legend(fontsize=8,loc='lower right'); ax2.set_xlabel('Drone surface temperature, 5 m mean around stop (°C)'); ax2.set_ylabel('Air temperature (°C)')
-ax2.set_title('Surface vs air: Spearman ρ = 0.22, n = 21 (n.s.)\ncolour = time of walk',fontsize=10)
+ax2.set_title('Surface vs air: Spearman ρ = 0.22, n = 21 (n.s.)\ncolour = relative humidity',fontsize=10)
 fig.text(0.01,0.01,"Thermal imaging: Katie O'Meara (DJI Mavic 3 Thermal). Air temps: R. Dodge, handheld YT606. Mosaic °C = 29.6 + 0.175 × gray, fitted to 16 radiometric images (DJI Thermal SDK).",fontsize=8)
 plt.tight_layout(); plt.savefig(O+"/map_thermal_mosaic_air_temp_stops_20260701_v3.png",dpi=170)
