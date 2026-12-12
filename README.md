@@ -4,11 +4,15 @@ Exploratory analysis of the **July 1 2026** midday air-temperature walk (39 stop
 
 **Credits.** Thermal imaging: **Katie O'Meara** (drone operator; DJI Mavic 3 Thermal, flight 12:18–12:48 EDT). Air temperature: Ren Dodge (Protmex YT606 handheld, ±0.5 °C, unshielded, ~1.6 m). Land cover: Chesapeake Bay Program / Chesapeake Conservancy / USGS 1 m LULC, 2021/22 (2024 edition). Elevation: USGS 3DEP 1/3 arc-second.
 
+![Land surface temperature, July 1 2026](figures/thermal_map_LST_20260701_credit_OMeara.png)
+
+*Land surface temperature, July 1 2026, 12:18–12:48 EDT. **Thermal imaging: Katie O'Meara** (DJI Mavic 3 Thermal). Calibrated to °C from radiometric images (±~4 °C). Please credit Katie O'Meara when reusing the thermal map or raster.*
+
 ## Layout
-- `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c2.py`).
+- `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c2.py`, `thermal_map.py`).
 - `scripts/landcover/`: land-cover fractions via the CBP ImageServer (`fetch_landcover_histograms.js`), models + cross-validation (`model.py`), figure (`figlc.py`).
-- `data/derived/`: small per-stop tables and model results.
-- `figures/`: map, calibration, land-cover model figure.
+- `data/derived/`: small per-stop tables and model results, plus `thermal_surfaceTemp_20260701_1m_dCx10_EPSG6488.tif` (calibrated LST at ~1 m, int16 tenths of °C, -9999 = no data, EPSG:6488; thermal imaging by Katie O'Meara).
+- `figures/`: thermal map (`thermal_map_LST_20260701_credit_OMeara.png`), thermal vs air map/scatter, calibration, land-cover model figure.
 
 Scripts are as run on 2026-12-12; input paths are hard-coded and need adapting.
 
@@ -44,5 +48,5 @@ Single 62-minute walk, one instrument, unshielded sensor, phone-GPS positions (s
 Raw and partner data are deliberately excluded (`.gitignore`); much of it is Katie O'Meara's. They live in Ren's project folder `IALE 2027/Stony-Run-Confluence-Project/`:
 - `REN DODGE +OMEARA share/`: Katie's R-JPEGs, `2026_07_01_orthomosaic for air temp synch .zip`, 3D model (originals also in Katie's Google Drive share).
 - `04_data/air-temp-2026-07-01/`: `Temp_Location_Groups_0701.csv` and the study boundary shapefile.
-- `04_data/thermal-mosaic-2026-07-01/`: clipped gray mosaic and calibrated °C GeoTIFF (EPSG:6488).
+- `04_data/thermal-mosaic-2026-07-01/`: full-resolution clipped gray mosaic (5.8 cm) and calibrated °C GeoTIFF (17 cm), EPSG:6488. Only the 1 m version is in this repo.
 - Land cover: query the CBP ImageServer `cicgis.org/.../CBW_LULC_T3_2024_Edition_2/ImageServer`; elevation: `prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/n40w077/`.
