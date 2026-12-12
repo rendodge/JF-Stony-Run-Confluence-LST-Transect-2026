@@ -16,6 +16,5 @@ for k in ('2m','5m'):
     t[f'surface_C_{k}']=(a+b*t[f'dn_mean_{k}']).round(1)
 t.to_csv(O+"/stops_air_vs_thermal_20260701.csv",index=False)
 ok=t[t.in_mosaic]; d=ok['surface_C_5m']-ok['Avg Temperature (C)']
-print(ok[['stop','Avg Temperature (C)','surface_C_5m','Sun or Shade (most likely)','Land Surface (most likely)']].to_string())
+print(ok[['stop','Avg Temperature (C)','surface_C_5m','Land Surface (most likely)']].to_string())
 print('surface-air mean',d.mean().round(1),'range',d.min().round(1),d.max().round(1))
-print(ok.groupby('Sun or Shade (most likely)')[['surface_C_5m','Avg Temperature (C)']].mean().round(1))

@@ -36,7 +36,7 @@ for _,s in pp.iterrows():
         rec[f'coverage_{rad_m}m']=round(min(cov,1),2)
     rows.append(rec)
 t=pd.DataFrame(rows)
-keep=['Group #','Time First','Time Last','Avg GPS Latitude (N)','Avg GPS Longitude (W)','Avg Temperature (C)','Avg Humidity (%)','Sun or Shade (most likely)','Land Surface (most likely)']
+keep=['Group #','Time First','Time Last','Avg GPS Latitude (N)','Avg GPS Longitude (W)','Avg Temperature (C)','Avg Humidity (%)','Land Surface (most likely)']
 m=d[keep].rename(columns={'Group #':'stop'}).merge(t,on='stop')
 tf=pd.to_datetime(m['Time First'])
 m['min_after_flight_end_1248']=((tf-pd.Timestamp('2026-07-01 12:48')).dt.total_seconds()/60).clip(lower=0).round(0)
@@ -48,5 +48,4 @@ print("n in mosaic",len(ok))
 for c in ['dn_mean_2m','dn_mean_5m']:
     print(c, stats.spearmanr(ok[c],ok['Avg Temperature (C)']), stats.pearsonr(ok[c],ok['Avg Temperature (C)']))
 early=ok[ok.min_after_flight_end_1248==0]; print("within flight window n",len(early), stats.spearmanr(early['dn_mean_5m'],early['Avg Temperature (C)']) if len(early)>3 else '')
-print(ok.groupby('Sun or Shade (most likely)')[['dn_mean_5m','Avg Temperature (C)']].mean())
 print(ok.groupby('Land Surface (most likely)')[['dn_mean_5m','Avg Temperature (C)']].mean())
