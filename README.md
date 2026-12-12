@@ -8,8 +8,15 @@ Exploratory analysis of the **July 1 2026** midday air-temperature walk (39 stop
 
 *Land surface temperature, July 1 2026, 12:18–12:48 EDT. **Thermal imaging: Katie O'Meara** (DJI Mavic 3 Thermal). Calibrated to °C from radiometric images (±~4 °C). Please credit Katie O'Meara when reusing the thermal map or raster.*
 
+## Rotated map set (thermal-mosaic frame)
+Maps share one frame: the minimum rotated rectangle around the thermal mosaic (776 × 296 m, long axis rotated 31° from east), saved as `data/frame/ThermalFrame_JonesFalls_20260701.shp` (EPSG:6488). The 21 air-temp stops inside it are in `data/frame/AirTempStops_InThermalFrame_20260701.shp` (stops 10–19, 22–25, 33–39). North arrows point off-vertical because the frame is rotated.
+- `figures/map_rotated_thermal_LST_20260701.png`: land surface temperature (thermal imaging: Katie O'Meara).
+- `figures/map_rotated_topo_1m_DEM.png`: USGS 3DEP 1 m lidar DEM (project MD_4County_D24), hillshade with 2 m contours.
+- Land-cover map (Chesapeake 1 m LULC 2021/22): to follow.
+
 ## Layout
 - `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c2.py`, `thermal_map.py`).
+- `scripts/maps/`: rotated frame + shapefiles (`frame.py`) and maps (`maps.py`).
 - `scripts/landcover/`: land-cover fractions via the CBP ImageServer (`fetch_landcover_histograms.js`), models + cross-validation (`model.py`), figure (`figlc.py`).
 - `data/derived/`: small per-stop tables and model results, plus `thermal_surfaceTemp_20260701_1m_dCx10_EPSG6488.tif` (calibrated LST at ~1 m, int16 tenths of °C, -9999 = no data, EPSG:6488; thermal imaging by Katie O'Meara).
 - `figures/`: thermal map (`thermal_map_LST_20260701_credit_OMeara.png`), thermal vs air map/scatter, calibration, land-cover model figure.
