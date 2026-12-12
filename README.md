@@ -14,9 +14,25 @@ Maps share one frame: the minimum rotated rectangle around the thermal mosaic (7
 - `figures/map_rotated_topo_1m_DEM.png`: USGS 3DEP 1 m lidar DEM (project MD_4County_D24), hillshade with 2 m contours.
 - `figures/map_rotated_landcover_CBP_2021-22.png`: Chesapeake Bay Program 1 m LULC 2021/22 (T3, 2024 edition), classes grouped into 8 types.
 
+## Train/test model: air temp from LST, elevation, canopy (21 in-frame stops)
+`scripts/model/airtemp_split.py`. Predictors per stop, all sampled from the same 1 m grids used for the map: LST (5 m mean), elevation (USGS 3DEP 1 m), tree-canopy fraction within 50 m (CBP LULC). OLS.
+
+| model | single 14/7 split test RMSE | repeated splits (2000×) median RMSE | LOOCV RMSE |
+|---|---|---|---|
+| LST + elev + canopy50 | 0.71 | 0.97 | 0.93 |
+| elev + canopy50 | 0.71 | 0.93 | 0.90 |
+| elev only | 0.83 | 0.94 | 0.93 |
+| LST only | 1.02 | 1.58 | 1.56 |
+| null (training mean) | 1.10 | 1.54 | 1.55 |
+
+Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data/derived/model_split_results.csv`.
+
+**Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries nearly all the skill; adding LST changes nothing and canopy adds little. Elevation is confounded with time (the walk descended as it went on), so this is not evidence of a lapse-rate or cold-air-drainage effect by itself. `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
+
 ## Layout
 - `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c3.py`, `thermal_map.py`).
 - `scripts/maps/`: rotated frame + shapefiles (`frame.py`) and the three maps (`maps.py`; land-cover input is an ImageServer `exportImage` GeoTIFF in ESRI:102039, not stored here).
+- `scripts/model/`: train/test split model and predicted map (`airtemp_split.py`).
 - `scripts/landcover/`: land-cover fractions via the CBP ImageServer (`fetch_landcover_histograms.js`), models + cross-validation (`model.py`), figure (`figlc.py`).
 - `data/derived/`: small per-stop tables and model results, plus `thermal_surfaceTemp_20260701_1m_dCx10_EPSG6488.tif` (calibrated LST at ~1 m, int16 tenths of °C, -9999 = no data, EPSG:6488; thermal imaging by Katie O'Meara).
 - `figures/`: thermal map (`thermal_map_LST_20260701_credit_OMeara.png`), thermal vs air map/scatter, calibration, land-cover model figure.
