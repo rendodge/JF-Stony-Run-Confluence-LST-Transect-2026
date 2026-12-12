@@ -29,6 +29,9 @@ Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data
 
 **Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries nearly all the skill (+0.8 °C per 10 m; lower ground cooler), canopy adds a little (about −0.3 °C per +10 % canopy), and LST adds nothing. `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
 
+## Dashboard
+`docs/index.html`: a one-page summary (key numbers, map tabs, model table, sortable stop table). Served by GitHub Pages from `main` / `docs`.
+
 ## Layout
 - `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c3.py`, `thermal_map.py`).
 - `scripts/maps/`: rotated frame + shapefiles (`frame.py`) and the three maps (`maps.py`; land-cover input is an ImageServer `exportImage` GeoTIFF in ESRI:102039, not stored here).
