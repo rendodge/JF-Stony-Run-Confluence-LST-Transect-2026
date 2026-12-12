@@ -27,7 +27,7 @@ Maps share one frame: the minimum rotated rectangle around the thermal mosaic (7
 
 Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data/derived/model_split_results.csv`.
 
-**Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries nearly all the skill; adding LST changes nothing and canopy adds little. Elevation is confounded with time (the walk descended as it went on), so this is not evidence of a lapse-rate or cold-air-drainage effect by itself. `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
+**Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries nearly all the skill (+0.8 °C per 10 m; lower ground cooler), canopy adds a little (about −0.3 °C per +10 % canopy), and LST adds nothing. `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
 
 ## Layout
 - `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c3.py`, `thermal_map.py`).
@@ -63,9 +63,11 @@ Full table: `data/derived/model_comparison.csv`.
 **What the data support**
 - Tree canopy within ~25–50 m is the best land-cover predictor: about **−0.4 °C per +10 % canopy** (n = 39). Impervious fraction adds little. Smaller (10 m) and larger (100 m) buffers do worse.
 - **Drone surface temperature does not help predict air temperature** here (adds nothing once time is in; alone R² 0.10).
-- Time, elevation and canopy are tangled: the route went downhill and into canopy as the walk went on (time vs elevation r = −0.62). With n = 21–39 from one walk these effects cannot be cleanly separated; treat coefficients as descriptive, not causal.
+- **Time is treated as negligible.** The walk lasted 62 min and matches the drone flight window. Background air temperature barely moved: the Baltimore Inner Harbor ASOS (KDMH) read 35.0 °C at 12:53 and 35.6 °C at 13:53 EDT (+0.6 °C/h; BWI similar), small against the ~6 °C spread between stops (`data/derived/background_asos_20260701.csv`, via Iowa Environmental Mesonet). Removing that background trend slightly strengthens the elevation effect (0.076 → 0.084 °C/m). The route did descend as it went (time vs elevation r = −0.62), but since the background was stable this mostly reflects place, not time.
+- With n = 21–39 from one walk, effects are still descriptive, not causal.
 
 ## Caveats
+Single walk; background drift of ~+0.6 °C/h ignored in the main models (see above).
 The sun/shade field in the original air-temperature sheet was judged unreliable by R. Dodge and is excluded from all tables, models and figures.
 Single 62-minute walk, one instrument, unshielded sensor, phone-GPS positions (several m), surface vs air at different heights, only 11 min of overlap between walk start and flight, stops 1–9/20–21/26–32 outside the thermal mosaic.
 
