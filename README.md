@@ -2,7 +2,7 @@
 
 Exploratory analysis of the **July 1 2026** midday air-temperature walk (39 stops, 12:23–13:25 EDT) around Druid Lake / Reservoir Hill / the Stony Run–Jones Falls confluence, Baltimore, compared with a drone thermal survey and 1 m land cover.
 
-**Main question: is it cooler by the stream? Yes.** Within 20 m of the Jones Falls channel, the air was about 2 °C cooler and the ground surface about 8 °C cooler than across the rest of the valley (see [Is it cooler by the stream?](#is-it-cooler-by-the-stream)).
+**Main question: is it cooler down by the stream? Yes.** Within 20 m of the Jones Falls channel, the air was about 2 °C cooler and the ground surface about 8 °C cooler than across the rest of the valley (see [Is it cooler by the stream?](#is-it-cooler-by-the-stream)).
 
 **Credits.** Thermal imaging: **Katie O'Meara** (drone operator; DJI Mavic 3 Thermal, flight 12:18–12:48 EDT). Air temperature: Ren Dodge (Protmex YT606 handheld, ±0.5 °C, unshielded, ~1.6 m). Land cover: Chesapeake Bay Program / Chesapeake Conservancy / USGS 1 m LULC, 2021/22 (2024 edition). Elevation: USGS 3DEP 1/3 arc-second.
 
