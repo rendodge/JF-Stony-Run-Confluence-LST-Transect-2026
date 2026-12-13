@@ -1,13 +1,14 @@
 """(1) Air-temp models: 1 m elevation + full CBP land-cover class fractions (50 m disk).
 (2) Valley cross-section: elevation profile along the frame's long axis (across the Jones Falls valley)
     with all 21 in-frame stops projected onto it, air temp + 5-stop moving average on a twin axis.
-Usage: landcover_classes_and_section.py <frame_dir> <dem1,dem2> <lulc.tif> <outdir_data> <outdir_fig>"""
+    LST (drone thermal, calibrated) is added on the air-temp axis, shifted by the mean LST-air offset at the stops.
+Usage: landcover_classes_and_section.py <frame_dir> <dem1,dem2> <lulc.tif> <outdir_data> <outdir_fig> <lst_dCx10.tif>"""
 import sys, json, numpy as np, pandas as pd, geopandas as gpd, rasterio, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt, matplotlib.patheffects as pe
 from rasterio.warp import reproject, Resampling
 from rasterio.crs import CRS
 from scipy.signal import fftconvolve
-FR,DEMS,LC,OD,OF=sys.argv[1],sys.argv[2].split(','),sys.argv[3],sys.argv[4],sys.argv[5]
+FR,DEMS,LC,OD,OF,LSTF=sys.argv[1],sys.argv[2].split(','),sys.argv[3],sys.argv[4],sys.argv[5],sys.argv[6]
 fr=json.load(open(FR+'/frame.json')); th=fr['theta']; crs=CRS.from_wkt(fr['crs']); FT=0.3048006096
 PAD=60/FT; px=1/FT
 u0,u1,v0,v1=fr['umin']-PAD,fr['umax']+PAD,fr['vmin']-PAD,fr['vmax']+PAD
@@ -25,11 +26,12 @@ dem=None
 for d in DEMS:
     z=warp(d,Resampling.bilinear); dem=z if dem is None else np.where(np.isnan(dem),z,dem)
 lc=warp(LC,Resampling.nearest,0)
+lst=warp(LSTF,Resampling.bilinear,-9999)*0.1; lst5=fmean(lst,5)
 GR={'canopy':[23,24,25,26,40,41,53,54],'impervious':[20,21,22,32],'turf_lowveg':[27,34,35,37,38,43,44,46,51,52,61],'water':[10,11,12,13,14]}
 F={k:fmean(np.where(np.isnan(lc),np.nan,np.isin(lc,v).astype(float)),50) for k,v in GR.items()}
 st=gpd.read_file(FR+'/AirTempStops_InThermalFrame_20260701.shp').to_crs(crs)
 inv=~A; cc,rr=zip(*[inv*(x,y) for x,y in zip(st.geometry.x,st.geometry.y)]); rr=np.floor(rr).astype(int); cc=np.floor(cc).astype(int)
-D=pd.DataFrame({'stop':st.stop.astype(int),'air':st.air_C,'rh':st.rh_pct,'elev':dem[rr,cc],**{k+'50':F[k][rr,cc] for k in GR}})
+D=pd.DataFrame({'stop':st.stop.astype(int),'air':st.air_C,'rh':st.rh_pct,'elev':dem[rr,cc],'lst5':lst5[rr,cc],**{k+'50':F[k][rr,cc] for k in GR}})
 # ---------- (1) models ----------
 y=D.air.values; n=len(y)
 def fit(X,y): return np.linalg.lstsq(np.c_[np.ones(len(X)),X],y,rcond=None)[0]
@@ -61,11 +63,15 @@ rows_in=np.arange(int(H-Fv1)+1,int(H-Fv0))       # grid rows inside the frame
 band=dem[rows_in][:,xs]
 cl_row=int(H-(Fv0+Fv1)/2); prof=dem[cl_row,xs]
 p5,p50,p95=np.nanpercentile(band,[5,50,95],axis=0)
+lband=lst[rows_in][:,xs]; lmed=np.nanmedian(lband,axis=0)
+lsm=pd.Series(lmed).rolling(25,center=True,min_periods=10).mean().values   # 25 m running mean of across-frame median LST
 def tf(x,yy): u=x*cu+yy*su; v=-x*su+yy*cu; return (u-u0)*FT,(v-v0)*FT
 sx,sy=tf(st.geometry.x.values,st.geometry.y.values)
 D['dist_m']=sx-Fu0; D['offset_from_line_m']=sy-(Fv0+Fv1)/2
 D=D.sort_values('dist_m').reset_index(drop=True)
 D['air_ma5']=D.air.rolling(5,center=True,min_periods=3).mean()
+OFF=float((D.lst5-D.air).mean()); D['lst_norm']=D.lst5-OFF; D['lst_norm_ma5']=D.lst_norm.rolling(5,center=True,min_periods=3).mean()
+print('LST-air offset',round(OFF,2),'r(lst,air)',round(D.lst5.corr(D.air),2))
 D.round(3).to_csv(OD+'/cross_section_stops.csv',index=False)
 fig=plt.figure(figsize=(13,6.4)); ax=fig.add_axes([0.06,0.12,0.86,0.62])
 ax.fill_between(dist,p5,p95,color='#c9b79c',alpha=0.45,lw=0,label='Elevation across frame width (5–95th pct)')
@@ -76,14 +82,17 @@ ax.set_ylabel('Elevation (m, NAVD88)'); ax.set_xlabel('Distance along transect (
 ax2=ax.twinx()
 sc=ax2.scatter(D.dist_m,D.air,c=D.rh,cmap='viridis_r',s=70,edgecolor='k',zorder=6,label='Air temp at stop')
 ax2.plot(D.dist_m,D.air_ma5,c='#d7301f',lw=2.4,zorder=5,label='Air temp, 5-stop moving average')
+ax2.plot(dist,lsm-OFF,c='#f08c00',lw=1.3,alpha=0.85,zorder=3,label=f'LST along transect (median across frame, 25 m mean) − {OFF:.1f} °C')
+ax2.scatter(D.dist_m,D.lst_norm,marker='D',s=34,facecolor='none',edgecolor='#f08c00',lw=1.4,zorder=6,label=f'LST at stop (5 m mean) − {OFF:.1f} °C')
+ax2.plot(D.dist_m,D.lst_norm_ma5,c='#f08c00',lw=2.2,ls='--',zorder=5,label='LST at stops, 5-stop moving average (normalized)')
 for a,b,s in zip(D.dist_m,D.air,D.stop): ax2.annotate(str(s),(a,b),xytext=(4,5),textcoords='offset points',fontsize=7,path_effects=[pe.withStroke(linewidth=2,foreground='w')])
-ax2.set_ylabel('Air temperature (°C)',color='#d7301f'); ax2.tick_params(axis='y',colors='#d7301f')
+ax2.set_ylabel(f'Air temperature (°C)  |  LST − {OFF:.1f} °C',color='#d7301f'); ax2.tick_params(axis='y',colors='#d7301f')
 lo,hi=np.nanmin(band),np.nanmax(band); ax.set_ylim(lo-2,hi+2)
-ax2.set_ylim(D.air.min()-0.8,D.air.max()+0.8)
+lo2=min(D.air.min(),np.nanpercentile(lsm-OFF,2),D.lst_norm.min()); hi2=max(D.air.max(),np.nanpercentile(lsm-OFF,98),D.lst_norm.max()); ax2.set_ylim(lo2-0.8,hi2+0.8)
 for lab,x in [('Jones Falls',dist[np.nanargmin(prof)])]:
     ax.annotate(lab,(x,np.nanmin(prof)),xytext=(0,-16),textcoords='offset points',ha='center',fontsize=8,style='italic')
 h1,l1=ax.get_legend_handles_labels(); h2,l2=ax2.get_legend_handles_labels()
-ax.legend(h1+h2,l1+l2,loc='upper center',bbox_to_anchor=(0.5,-0.11),ncol=3,fontsize=8,frameon=False)
+ax.legend(h1+h2,l1+l2,loc='upper center',bbox_to_anchor=(0.5,-0.11),ncol=3,fontsize=7.5,frameon=False)
 cb=fig.colorbar(sc,cax=fig.add_axes([0.99,0.12,0.012,0.62])); cb.set_label('RH (%)',fontsize=8)
 # inset map
 ia=fig.add_axes([0.06,0.78,0.42,0.19])
@@ -95,7 +104,7 @@ ia.set_xlim(Fu0-10,Fu1+10); ia.set_ylim(Fv0-10,Fv1+10); ia.set_xticks([]); ia.se
 ia.text(Fu0,Fv1+14,'WSW',fontsize=7,ha='center'); ia.text(Fu1,Fv1+14,'ENE',fontsize=7,ha='center')
 cx,cy=Fu1-35,Fv1-75; ia.annotate('',xy=(cx+su*45,cy+cu*45),xytext=(cx,cy),arrowprops=dict(arrowstyle='-|>',color='k',lw=1.5)); ia.text(cx+su*58,cy+cu*58,'N',fontsize=8,fontweight='bold',ha='center',va='center')
 fig.text(0.52,0.94,'Side view across the Jones Falls valley, July 1 2026',fontsize=13,fontweight='bold')
-fig.text(0.52,0.80,'All 21 stops inside the thermal frame are projected perpendicularly\nonto the red transect (the frame\'s long axis, rotated 31°).\n'
-         'Shaded band = range of ground elevation across the full frame width.\nDots coloured by relative humidity. Walk time treated as negligible.',fontsize=8.5,va='bottom')
-fig.text(0.01,-0.05,"Elevation: USGS 3DEP 1 m DEM (MD_4County_D24). Air temp: R. Dodge (handheld), 12:23–13:25 EDT. Frame from thermal mosaic by Katie O'Meara. Moving average: centred 5 stops in distance order.",fontsize=7)
-fig.savefig(OF+'/cross_section_valley_elev_airtemp_20260701.png',dpi=170,bbox_inches='tight'); print(D[['stop','dist_m','offset_from_line_m','elev','air','air_ma5']].round(1).to_string())
+fig.text(0.52,0.925,'All 21 stops inside the thermal frame are projected perpendicularly\nonto the red transect (the frame\'s long axis, rotated 31°).\n'
+         'Shaded band = range of ground elevation across the full frame width.\nDots coloured by relative humidity. Walk time treated as negligible.\nOrange = drone LST shifted down by its mean excess over air at the stops\n(baseline matched to air temp; LST ±~4 °C calibration).',fontsize=8.5,va='top')
+fig.text(0.01,-0.09,"Elevation: USGS 3DEP 1 m DEM (MD_4County_D24). Air temp: R. Dodge (handheld), 12:23–13:25 EDT. Frame from thermal mosaic by Katie O'Meara. Moving average: centred 5 stops in distance order.",fontsize=7)
+fig.savefig(OF+'/cross_section_valley_elev_airtemp_20260701.png',dpi=170,bbox_inches='tight'); print(D[['stop','dist_m','elev','air','air_ma5','lst5','lst_norm','lst_norm_ma5']].round(1).to_string())
