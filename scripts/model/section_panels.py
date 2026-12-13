@@ -3,6 +3,7 @@ LST only, air temp only, land cover along the transect, model-predicted air temp
 Usage: section_panels.py <frame_dir> <dem1,dem2> <lulc.tif> <lst_dCx10.tif> <model_split_results.csv> <outdir_fig> <outdir_data>"""
 import sys, json, numpy as np, pandas as pd, geopandas as gpd, rasterio, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt, matplotlib.patheffects as pe
+import os as _os, sys as _sys; _sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..')); import figstyle
 from matplotlib.patches import Patch
 from rasterio.warp import reproject, Resampling
 from rasterio.crs import CRS
@@ -43,11 +44,12 @@ D['air_ma5']=ma(D.air); D['lst_ma5']=ma(D.lst5); D['pred_ma5']=ma(D.pred)
 sm=lambda a,w=25:pd.Series(a).rolling(w,center=True,min_periods=w//2).mean().values
 FOOT="Elevation: USGS 3DEP 1 m DEM. Transect = long axis of the thermal-mosaic frame (rotated 31°); stops projected perpendicularly onto it."
 def base(title,right_label,rcol):
-    fig,ax=plt.subplots(figsize=(13,4.6))
-    ax.fill_between(dist,p5,p95,color='#c9b79c',alpha=0.45,lw=0,label='Ground elevation across frame width (5–95th pct)')
-    ax.plot(dist,prof,c='#4a3520',lw=1.8,label='Ground elevation along transect')
+    fig=plt.figure(figsize=(13,7.6)); ax=fig.add_axes([0.08,0.44,0.80,0.50])
+    ylo=np.nanmin(band)-2
+    ax.fill_between(dist,prof,ylo,color='0.9',lw=0,label='Ground (elevation along transect)')
+    ax.plot(dist,prof,c='#4a3520',lw=1.8)
     ax.set_ylabel('Elevation (m, NAVD88)'); ax.set_xlabel('Distance along transect (m), WSW → ENE'); ax.set_xlim(0,dist.max())
-    ax.set_ylim(np.nanmin(band)-2,np.nanmax(band)+2)
+    ax.set_ylim(ylo,np.nanmax(band)+2)
     ax.annotate('Jones Falls',(dist[np.nanargmin(prof)],np.nanmin(prof)),xytext=(0,-14),textcoords='offset points',ha='center',fontsize=8,style='italic')
     ax.set_title(title,loc='left',fontsize=12,fontweight='bold')
     if right_label is None: return fig,ax,None
@@ -57,8 +59,8 @@ def lab(a2,yv):
 def fin(fig,ax,a2,name,foot):
     h,l=ax.get_legend_handles_labels()
     if a2 is not None: h2,l2=a2.get_legend_handles_labels(); h+=h2; l+=l2
-    ax.legend(h,l,loc='upper center',bbox_to_anchor=(0.5,-0.16),ncol=3,fontsize=8,frameon=False)
-    fig.text(0.01,-0.2,foot,fontsize=7); fig.savefig(OF+'/'+name,dpi=170,bbox_inches='tight'); plt.close(fig)
+    fig.legend(h,l,loc='upper center',bbox_to_anchor=(0.48,0.27),ncol=2,fontsize=8,frameon=False)
+    fig.text(0.01,0.0,foot,fontsize=7,va='bottom'); fig.savefig(OF+'/'+name,dpi=170,bbox_inches='tight'); plt.close(fig)
 # 1 LST
 fig,ax,a2=base('Surface temperature (drone LST) across the valley','Land surface temperature (°C)','#d95f02')
 lmed=np.nanmedian(lst[rows][:,xs],axis=0)
@@ -78,15 +80,15 @@ groups=[('Water',[10,11,12,13,14],'#2c7bb6'),('Tree canopy',[26,40,41,53,54],'#1
         ('Structures',[21],'#d7301f'),('Roads',[20],'#252525'),('Other impervious',[22,32],'#969696')]
 C=lc[rows][:,xs]; valid=(~np.isnan(C)&(C>0)).sum(0).astype(float)
 fr_=np.array([sm(np.isin(C,v).sum(0)/np.maximum(valid,1),10) for _,v,_ in groups])
-fig=plt.figure(figsize=(13,6)); ax=fig.add_axes([0.07,0.42,0.86,0.5]); lx=fig.add_axes([0.07,0.12,0.86,0.25],sharex=ax)
-ax.fill_between(dist,p5,p95,color='#c9b79c',alpha=0.45,lw=0); ax.plot(dist,prof,c='#4a3520',lw=1.8)
+fig=plt.figure(figsize=(13,10.5)); ax=fig.add_axes([0.08,0.63,0.84,0.32]); lx=fig.add_axes([0.08,0.36,0.84,0.22],sharex=ax)
+ylo=np.nanmin(band)-2; ax.fill_between(dist,prof,ylo,color='0.9',lw=0); ax.plot(dist,prof,c='#4a3520',lw=1.8); ax.set_ylim(ylo,np.nanmax(band)+2)
 ax.set_ylabel('Elevation (m)'); ax.set_xlim(0,dist.max()); ax.tick_params(labelbottom=False)
 ax.set_title('Land cover across the valley',loc='left',fontsize=12,fontweight='bold')
 ax.annotate('Jones Falls',(dist[np.nanargmin(prof)],np.nanmin(prof)),xytext=(0,-14),textcoords='offset points',ha='center',fontsize=8,style='italic')
 lx.stackplot(dist,fr_*100,colors=[g[2] for g in groups],lw=0); lx.set_ylim(0,100); lx.set_ylabel('% of frame width')
 lx.set_xlabel('Distance along transect (m), WSW → ENE')
-lx.legend(handles=[Patch(fc=g[2],ec='k',lw=0.4,label=g[0]) for g in groups],loc='upper center',bbox_to_anchor=(0.5,-0.32),ncol=4,fontsize=8,frameon=False)
-fig.text(0.01,-0.06,FOOT+' Lower panel: share of each class across the full frame width at each distance (10 m mean). Land cover: CBP 1 m LULC 2021/22.',fontsize=7)
+lx.legend(handles=[Patch(fc=g[2],ec='k',lw=0.4,label=g[0]) for g in groups],loc='upper center',bbox_to_anchor=(0.5,-0.42),ncol=3,fontsize=8,frameon=False)
+fig.text(0.01,0.0,FOOT+' Lower panel: share of each class across the full frame width at each distance (10 m mean). Land cover: CBP 1 m LULC 2021/22.',fontsize=7,va='bottom')
 fig.savefig(OF+'/section_landcover_20260701.png',dpi=170,bbox_inches='tight'); plt.close(fig)
 # 4 predicted
 fig,ax,a2=base('Model-predicted air temperature across the valley (exploratory)','Predicted air temperature (°C)','#6a3d9a')

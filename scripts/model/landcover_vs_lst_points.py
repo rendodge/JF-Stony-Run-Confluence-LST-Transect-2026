@@ -3,6 +3,7 @@ Samples calibrated LST (2 m mean), CBP land-cover class at the point, and canopy
 Usage: landcover_vs_lst_points.py <frame_dir> <lulc.tif> <lst_dCx10.tif> <out.png> <out.csv>"""
 import sys, json, numpy as np, pandas as pd, rasterio, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import os as _os, sys as _sys; _sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..')); import figstyle
 from rasterio.warp import reproject, Resampling
 from rasterio.crs import CRS
 from scipy.signal import fftconvolve
@@ -41,19 +42,19 @@ col={n:c for n,_,c in G}
 gm=D.groupby('lc_group').lst_C.transform('mean'); r2c=1-((D.lst_C-gm)**2).sum()/((D.lst_C-D.lst_C.mean())**2).sum()
 X=np.c_[np.ones(len(D)),D.canopy10,D.imperv10]; b=np.linalg.lstsq(X,D.lst_C,rcond=None)[0]; r2f=1-((D.lst_C-X@b)**2).sum()/((D.lst_C-D.lst_C.mean())**2).sum()
 print(S.round(1)); print('R2 class',round(r2c,2),'R2 canopy+imperv',round(r2f,2),b)
-fig,(a,c)=plt.subplots(1,2,figsize=(14,5.6),gridspec_kw=dict(width_ratios=[1.15,1],wspace=0.42))
+fig,(a,c)=plt.subplots(1,2,figsize=(19,8.5),gridspec_kw=dict(width_ratios=[1.15,1],wspace=0.42))
 for i,(g,row) in enumerate(S.iterrows()):
     v=D.lst_C[D.lc_group==g]; jit=np.random.default_rng(i).uniform(-0.18,0.18,len(v))
     a.scatter(v,i+jit,s=16,color=col[g],edgecolor='k',lw=0.3,alpha=0.85)
     a.plot([row['median']]*2,[i-0.32,i+0.32],c='k',lw=2.2)
     a.text(D.lst_C.max()+1,i,f"{row['median']:.0f} °C  (n={int(row['count'])})",va='center',fontsize=8.5)
-a.set_yticks(range(len(S))); a.set_yticklabels(S.index); a.set_xlim(D.lst_C.min()-2,D.lst_C.max()+13)
-a.set_xlabel('Drone land surface temperature (°C)'); a.set_title(f'(a) Land-cover classes ranked by median surface temperature\n300 random points in the frame; bar = median. Class explains {r2c*100:.0f}% of LST variance',loc='left',fontsize=10)
+a.set_yticks(range(len(S))); a.set_yticklabels(S.index); a.set_xlim(D.lst_C.min()-2,D.lst_C.max()+20)
+a.set_xlabel('Drone surface temperature (°C)'); a.set_title(f'(a) Land cover ranked by median LST\n300 random points; bar = median\nclass explains {r2c*100:.0f}% of LST variance',loc='left',fontsize=10)
 sc=c.scatter(D.canopy10*100,D.lst_C,c=D.imperv10*100,cmap='Greys',vmin=0,vmax=100,s=24,edgecolor='k',lw=0.4)
 k=np.polyfit(D.canopy10*100,D.lst_C,1); xx=np.array([0,100]); c.plot(xx,np.polyval(k,xx),c='#1b7837',lw=2)
 r=np.corrcoef(D.canopy10,D.lst_C)[0,1]
-c.set_xlabel('Tree canopy within 10 m (%)'); c.set_ylabel('Drone land surface temperature (°C)')
-c.set_title(f'(b) Surface temperature vs canopy (colour = impervious within 10 m)\nr = {r:.2f}; {k[0]*10:+.1f} °C per +10 % canopy. Canopy + impervious explain {r2f*100:.0f}%',loc='left',fontsize=10)
+c.set_xlabel('Tree canopy within 10 m (%)'); c.set_ylabel('Drone surface temperature (°C)')
+c.set_title(f'(b) LST vs canopy within 10 m\nr = {r:.2f}; {k[0]*10:+.1f} °C per +10 % canopy\ncolour = impervious within 10 m',loc='left',fontsize=10)
 plt.colorbar(sc,ax=c,label='Impervious within 10 m (%)')
 fig.text(0.01,-0.03,"LST: drone thermal survey, July 1 2026 12:18–12:48 EDT, calibrated ±~4 °C (saturates above ~60 °C), 2 m mean at each point. Land cover: CBP 1 m LULC 2021/22. Points: uniform random within the rotated thermal frame (seed 300).",fontsize=7.5)
 fig.savefig(OUT,dpi=170,bbox_inches='tight')

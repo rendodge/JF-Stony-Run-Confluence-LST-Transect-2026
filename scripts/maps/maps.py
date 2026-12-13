@@ -1,5 +1,6 @@
 import sys, json, numpy as np, rasterio, geopandas as gpd, pandas as pd, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt, matplotlib.patheffects as pe
+import os as _os, sys as _sys; _sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..')); import figstyle
 from rasterio.warp import reproject, Resampling
 from rasterio.crs import CRS
 from matplotlib.colors import LightSource
@@ -28,7 +29,7 @@ def deco(ax,Wm,Hm,title,credit):
     rx,ry=to_frame(gpd.GeoDataFrame(geometry=gpd.points_from_xy(*np.array(rect.geometry[0].exterior.coords).T),crs=crs))
     ax.plot(rx,ry,color='#4aa3ff',lw=1.3)
     sx,sy=to_frame(stops)
-    ax.scatter(sx,sy,s=34,facecolor='none',edgecolor='#00e5ff',lw=1.4,zorder=5)
+    ax.scatter(sx,sy,s=77,facecolor='none',edgecolor='#00e5ff',lw=2,zorder=5)
     for x,y,s in zip(sx,sy,stops.stop): ax.annotate(str(s),(x,y),xytext=(3,3),textcoords='offset points',fontsize=7,color='#00e5ff',path_effects=[pe.withStroke(linewidth=2,foreground='k')],zorder=6)
     ax.set_xlim(0,Wm); ax.set_ylim(0,Hm); ax.set_xticks([]); ax.set_yticks([]); ax.set_aspect('equal')
     # scale bar 100 m
@@ -39,7 +40,7 @@ def deco(ax,Wm,Hm,title,credit):
     nx,ny=np.sin(th),np.cos(th); cx,cy=Wm-30,Hm-35; Lr=20
     ax.annotate('',xy=(cx+nx*Lr,cy+ny*Lr),xytext=(cx-nx*Lr,cy-ny*Lr),arrowprops=dict(arrowstyle='-|>,head_width=0.5,head_length=1',color='k',lw=2.5,path_effects=[pe.withStroke(linewidth=4,foreground='w')]))
     ax.text(cx+nx*(Lr+9),cy+ny*(Lr+9),'N',ha='center',va='center',fontsize=12,fontweight='bold',path_effects=[pe.withStroke(linewidth=3,foreground='w')])
-    ax.set_title(title,fontsize=10)
+    ax.set_title(title,fontsize=10,pad=18)
     ax.figure.text(0.01,0.015,credit,fontsize=7)
 def save(fig,name):
     fig.savefig(O+'/'+name,dpi=170,bbox_inches='tight'); plt.close(fig)

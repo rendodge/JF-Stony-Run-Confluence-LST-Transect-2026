@@ -2,6 +2,7 @@
 Usage: study_area.py <frame_dir> <s2_TCI_url> <NHDFlowline.shp> <NHDWaterbody.shp> <out.png>"""
 import sys, json, numpy as np, geopandas as gpd, rasterio, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt, matplotlib.patheffects as pe
+import os as _os, sys as _sys; _sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..')); import figstyle
 from rasterio.windows import from_bounds
 from shapely.geometry import box, LineString
 FR,TCI,FL,WB,OUT=sys.argv[1:6]
@@ -44,7 +45,7 @@ a1.set_xlabel('');a1.set_ylabel('');a2.set_xlabel('');a2.set_ylabel('');a1.set_t
 a2.imshow(img(B2),extent=[B2[0],B2[2],B2[1],B2[3]],interpolation='lanczos')
 wb.plot(ax=a2,facecolor='none',edgecolor='#7fd3ff',lw=0.8); fl.plot(ax=a2,color='#00e5ff',lw=1.6)
 fr.boundary.plot(ax=a2,color='#ffdd00',lw=2.2); line.plot(ax=a2,color='#ff3b30',lw=1.8,ls='--')
-st.plot(ax=a2,color='#ff3b30',edgecolor='w',markersize=34,lw=0.8,zorder=5)
+st.plot(ax=a2,color='#ff3b30',edgecolor='w',markersize=77,lw=0.8,zorder=5)
 for x,y,s in zip(st.geometry.x,st.geometry.y,st.stop): a2.text(x+18,y+12,str(s),fontsize=7,color='w',path_effects=[pe.withStroke(linewidth=2,foreground='k')])
 for name in ['Jones Falls','Stony Run']:
     seg=fl[fl.get('gnis_name','')==name].clip(box(*B2))

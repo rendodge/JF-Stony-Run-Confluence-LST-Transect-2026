@@ -2,6 +2,7 @@
 Usage: airtemp_split.py <frame_dir> <lst_dCx10.tif> <dem1,dem2> <lulc.tif> <outdir>"""
 import sys, json, numpy as np, pandas as pd, geopandas as gpd, rasterio, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt, matplotlib.patheffects as pe
+import os as _os, sys as _sys; _sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..')); import figstyle
 from rasterio.warp import reproject, Resampling
 from rasterio.crs import CRS
 from scipy.signal import fftconvolve
@@ -80,7 +81,7 @@ ax.imshow(np.where(ext&~np.isnan(P),1,np.nan),extent=[0,Wm,0,Hm],cmap='Greys',al
 def tf(x,y): u=x*cu+y*su; v=-x*su+y*cu; return (u-u0)*FT,(v-v0)*FT
 rect=gpd.read_file(FR+'/ThermalFrame_JonesFalls_20260701.shp').to_crs(crs); rx,ry=tf(*np.array(rect.geometry[0].exterior.coords).T); ax.plot(rx,ry,c='#4aa3ff',lw=1.2)
 sx,sy=tf(st.geometry.x.values,st.geometry.y.values)
-ax.scatter(sx,sy,c=y,cmap='coolwarm',vmin=32,vmax=40,s=60,edgecolor='k',lw=1.2,zorder=5)
+ax.scatter(sx,sy,c=y,cmap='coolwarm',vmin=32,vmax=40,s=135,edgecolor='k',lw=1.2,zorder=5)
 for xx,yy,s in zip(sx,sy,st.stop): ax.annotate(str(s),(xx,yy),xytext=(4,4),textcoords='offset points',fontsize=7,path_effects=[pe.withStroke(linewidth=2,foreground='w')])
 x0,y0=8,8; ax.add_patch(plt.Rectangle((x0,y0),50,4,fc='k',ec='k')); ax.add_patch(plt.Rectangle((x0+50,y0),50,4,fc='w',ec='k'))
 for d in (0,50,100): ax.text(x0+d,y0+7,f'{d}',ha='center',fontsize=7,path_effects=[pe.withStroke(linewidth=2,foreground='w')])
@@ -90,8 +91,8 @@ ax.annotate('',xy=(cx+nx*20,cy+ny*20),xytext=(cx-nx*20,cy-ny*20),arrowprops=dict
 ax.text(cx+nx*29,cy+ny*29,'N',ha='center',va='center',fontsize=12,fontweight='bold',path_effects=[pe.withStroke(linewidth=3,foreground='w')])
 ax.set_xlim(0,Wm); ax.set_ylim(0,Hm); ax.set_xticks([]); ax.set_yticks([]); ax.set_facecolor('#e6e6e6')
 lo=R.set_index('model').loc['LST+elev+canopy50']
-ax.set_title(f'EXPLORATORY predicted air temperature (°C) = {b[0]:.1f} + {b[1]:.3f}·LST + {b[2]:.3f}·elev − {abs(b[3]):.2f}·canopy50\n'
-             f'fit on 21 stops; repeated 14/7 split test RMSE median {lo.repeated_median_RMSE} °C (null {R.set_index("model").loc["null (train mean)"].repeated_median_RMSE}); grey = outside training range; dots = measured',fontsize=9)
+ax.set_title(f'EXPLORATORY predicted air temperature (°C)\n= {b[0]:.1f} + {b[1]:.3f}·LST + {b[2]:.3f}·elev − {abs(b[3]):.2f}·canopy50\n'
+             f'held-out error {lo.repeated_median_RMSE} °C (null {R.set_index("model").loc["null (train mean)"].repeated_median_RMSE}); grey = outside training range; dots = measured',fontsize=9,pad=12)
 plt.colorbar(im,ax=ax,fraction=0.025,pad=0.01,label='Air temperature (°C)')
 fig.text(0.01,0.01,"LST: thermal imaging Katie O'Meara (5 m mean). Elevation: USGS 3DEP 1 m. Canopy: CBP 1 m LULC 2021/22, fraction within 50 m. Air temp: R. Dodge, July 1 2026. Time of walk not modelled.",fontsize=7)
 fig.savefig(OUT+'/map_rotated_predicted_airtemp_EXPLORATORY.png',dpi=170,bbox_inches='tight')

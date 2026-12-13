@@ -64,6 +64,8 @@ Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data
 
 `scripts/maps/study_area.py`. Baltimore overview and study-area detail on Copernicus Sentinel-2 L2A true colour (31 May 2026, 10 m, Element 84 / AWS Open Data), with USGS NHD streams, the thermal-mosaic frame, the 21 stops and the valley transect. (OSM tiles and higher-resolution imagery hosts weren't reachable from the build environment.)
 
+All figures use the shared style in `scripts/figstyle.py` (text scaled 2×, footers wrapped below the axes).
+
 ## Valley side views
 `scripts/model/section_panels.py`. A transect along the frame's long axis (WSW → ENE, rotated 31°) crosses the Jones Falls valley; every panel shows the 1 m ground profile along it plus the elevation range across the full frame width, with all 21 stops projected onto the line.
 
