@@ -38,7 +38,15 @@ def tf(x,y): u=x*cu+y*su; v=-x*su+y*cu; return (u-u0)*FT,(v-v0)*FT
 st=gpd.read_file(FR+'/AirTempStops_InThermalFrame_20260701.shp').to_crs(crs)
 sx,sy=tf(st.geometry.x.values,st.geometry.y.values)
 inv=~A; cc,rr=zip(*[inv*(x,y) for x,y in zip(st.geometry.x,st.geometry.y)]); rr=np.floor(rr).astype(int); cc=np.floor(cc).astype(int)
-D=pd.DataFrame({'stop':st.stop.astype(int),'dist':sx-Fu0,'air':st.air_C,'lst5':lst5[rr,cc],'pred':P[rr,cc]}).sort_values('dist').reset_index(drop=True)
+import os as _o
+_OVF=_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'..','..','data','derived','stop_overrides.csv')
+OVR=pd.read_csv(_OVF).set_index('stop_orig') if _o.path.exists(_OVF) else None   # bridge-deck stops: DEM/land cover replaced (see file)
+D=pd.DataFrame({'stop':st.stop.astype(int),'stop_orig':st.stop_orig.astype(int),'dist':sx-Fu0,'air':st.air_C,'lst5':lst5[rr,cc],'pred':P[rr,cc]})
+if OVR is not None:   # bridge stops: predict from deck elevation, no canopy
+    for so,o in OVR.iterrows():
+        m=D.stop_orig==so; D.loc[m,'pred']=co['int']+co['lst5']*D.loc[m,'lst5']+co['elev']*o.elev_m+co['canopy50']*o.canopy_frac
+D=D.sort_values('dist').reset_index(drop=True)
+
 ma=lambda s:s.rolling(5,center=True,min_periods=3).mean()
 D['air_ma5']=ma(D.air); D['lst_ma5']=ma(D.lst5); D['pred_ma5']=ma(D.pred)
 sm=lambda a,w=25:pd.Series(a).rolling(w,center=True,min_periods=w//2).mean().values

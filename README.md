@@ -12,7 +12,7 @@ Exploratory analysis of the **July 1 2026** midday air-temperature walk (39 stop
 Katie O'Meara flew a DJI Mavic 3 Thermal (M3T) on July 1 2026 at ~91–112 m above ground. The radiometric images were mosaicked into an orthomosaic (12:18–12:48 EDT, 5.8 cm pixels). The exported mosaic was an uncalibrated 8-bit greyscale display, so 16 radiometric R-JPEGs were decoded to °C with the DJI Thermal SDK (v1.4; emissivity 0.95) and registered to it, giving surface temperature = 29.6 + 0.175 × grey (R² 0.60, ±~4 °C, saturating above ~60 °C). Over the same midday window, Ren Dodge walked 39 stops (12:23–13:25 EDT) and read air temperature and relative humidity at ~1.6 m with a Protmex YT606 handheld meter (±0.5 °C, unshielded). The 21 stops inside the thermal frame are used here, with surface temperature sampled as a 5 m mean around each stop. The background air temperature at the Baltimore Inner Harbor ASOS station (KDMH) rose only ~0.6 °C per hour during the walk (34.4 → 35.0 → 35.6 °C at 11:53, 12:53 and 13:53 EDT), small next to the ~6 °C spread between stops. Walk time was therefore treated as negligible and not modelled.
 
 ## Rotated map set (thermal-mosaic frame)
-Maps share one frame: the minimum rotated rectangle around the thermal mosaic (776 × 296 m, long axis rotated 31° from east), saved as `data/frame/ThermalFrame_JonesFalls_20260701.shp` (EPSG:6488). The 21 air-temp stops inside it are in `data/frame/AirTempStops_InThermalFrame_20260701.shp` (stops 10–19, 22–25, 33–39). North arrows point off-vertical because the frame is rotated.
+Maps share one frame: the minimum rotated rectangle around the thermal mosaic (776 × 296 m, long axis rotated 31° from east), saved as `data/frame/ThermalFrame_JonesFalls_20260701.shp` (EPSG:6488). The 21 air-temp stops inside it are in `data/frame/AirTempStops_InThermalFrame_20260701.shp` (renumbered 1–21 in walk order; original IDs 10–19, 22–25, 33–39 are kept in the `stop_orig` field and in `data/frame/stop_renumber_crosswalk.csv`). Stops 1 and 2 (original 10 and 11) were on a bridge deck: the lidar bare-earth DEM gives the ground under the bridge, so their elevation is set to 50 m with pavement land cover and no canopy (`data/derived/stop_overrides.csv`, applied in every model). North arrows point off-vertical because the frame is rotated.
 - `figures/map_rotated_thermal_LST_20260701.png`: land surface temperature (thermal imaging: Katie O'Meara).
 - `figures/map_rotated_topo_1m_DEM.png`: USGS 3DEP 1 m lidar DEM (project MD_4County_D24), hillshade with 2 m contours.
 - `figures/map_rotated_landcover_CBP_2021-22.png`: Chesapeake Bay Program 1 m LULC 2021/22 (T3, 2024 edition), classes grouped into 8 types.
@@ -22,19 +22,19 @@ Maps share one frame: the minimum rotated rectangle around the thermal mosaic (7
 
 | model | single 14/7 split test RMSE | repeated splits (2000×) median RMSE | LOOCV RMSE |
 |---|---|---|---|
-| LST + elev + canopy50 | 0.71 | 0.97 | 0.93 |
-| elev + canopy50 | 0.71 | 0.93 | 0.90 |
-| elev only | 0.83 | 0.94 | 0.93 |
-| LST only | 1.02 | 1.58 | 1.56 |
+| LST + elev + canopy50 | 0.80 | 0.82 | 0.79 |
+| elev + canopy50 | 0.80 | 0.77 | 0.76 |
+| elev only | 0.92 | 0.89 | 0.88 |
+| LST only | 1.01 | 1.58 | 1.56 |
 | null (training mean) | 1.10 | 1.54 | 1.55 |
 
-Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data/derived/model_split_results.csv`.
+Single split: test stops 8, 11, 13, 15, 16, 17, 21 (seed 42). Full table: `data/derived/model_split_results.csv`.
 
-**Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries nearly all the skill (+0.8 °C per 10 m; lower ground cooler), canopy adds a little (about −0.3 °C per +10 % canopy), and LST adds nothing. `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
+**Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries most of the skill (+0.7 °C per 10 m; lower ground cooler), canopy adds a useful amount (about −0.4 °C per +10 % canopy within 50 m), and LST adds nothing (held-out error 0.82 °C with it vs 0.77 °C without). `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
 
 ![LST adds no skill](figures/lst_no_gain_airtemp_20260701.png)
 
-`scripts/model/lst_no_gain_fig.py`: (a) air vs LST at the 21 stops (r = 0.30); (b) held-out error with and without LST.
+`scripts/model/lst_no_gain_fig.py`: (a) air vs LST at the 21 stops (r = 0.31); (b) held-out error with and without LST.
 
 ![land cover vs LST](figures/landcover_vs_LST_300pts_20260701.png)
 
@@ -45,19 +45,19 @@ Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data
 
 | model | R² (all 21) | repeated median RMSE | LOOCV RMSE |
 |---|---|---|---|
-| elev | 0.68 | 0.94 | 0.93 |
-| elev+canopy | 0.72 | 0.93 | 0.90 |
-| elev+impervious | 0.68 | 1.00 | 0.97 |
-| elev+turf/low veg | 0.72 | 0.95 | 0.92 |
-| elev+water | 0.69 | 1.00 | 0.98 |
-| elev+canopy+impervious | 0.73 | 0.97 | 0.93 |
-| elev+canopy+impervious+water (all LC; turf = reference) | 0.77 | 0.98 | 0.93 |
-| all LC, no elevation | 0.70 | 1.03 | 0.99 |
-| canopy | 0.18 | 1.51 | 1.50 |
-| impervious | 0.21 | 1.35 | 1.43 |
+| elev | 0.71 | 0.89 | 0.88 |
+| elev+canopy | 0.80 | 0.77 | 0.76 |
+| elev+impervious | 0.71 | 0.94 | 0.92 |
+| elev+turf/low veg | 0.75 | 0.90 | 0.87 |
+| elev+water | 0.72 | 0.96 | 0.94 |
+| elev+canopy+impervious | 0.82 | 0.79 | 0.77 |
+| elev+canopy+impervious+water (all LC; turf = reference) | 0.84 | 0.84 | 0.80 |
+| all LC, no elevation | 0.71 | 1.04 | 1.01 |
+| canopy | 0.31 | 1.41 | 1.41 |
+| impervious | 0.08 | 1.60 | 1.59 |
 | null (mean) | 0.00 | 1.54 | 1.55 |
 
-**Reading it.** Adding land-cover classes raises in-sample R² (0.68 → 0.77 with all classes) but not out-of-sample skill: every model with elevation lands at ~0.9–1.0 °C held-out error, and elevation + canopy is still the best (LOOCV 0.90). Land cover alone (no elevation) does about as well as elevation alone because impervious and turf fractions track elevation (r = −0.51 and +0.65): the low ground here is the paved valley floor. With 21 stops, the land-cover classes can't be separated from elevation. Full table: `data/derived/model_landcover_classes_results.csv`.
+**Reading it.** Adding land-cover classes beyond canopy raises in-sample R² (0.80 → 0.84 with all classes) but not out-of-sample skill: elevation + canopy is still the best (repeated-split 0.77 °C, LOOCV 0.76). Impervious and turf fractions track elevation (r = −0.34 and +0.57), so with 21 stops they can't be separated from it. Full table: `data/derived/model_landcover_classes_results.csv`.
 
 ## Study area
 ![study area](figures/study_area_baltimore_sentinel2.png)
@@ -99,21 +99,21 @@ Predictors per stop: tree canopy, impervious and water fractions in 10/25/50/100
 
 | model | n | R² | LOOCV RMSE (°C) |
 |---|---|---|---|
-| null | 39 | 0 | 1.50 |
-| canopy 50 m | 39 | 0.34 | 1.24 |
-| canopy 25 m | 39 | 0.35 | 1.23 |
-| elevation | 39 | 0.40 | 1.19 |
-| null | 21 | 0 | 1.55 |
+| null | 39 | 0.00 | 1.50 |
+| canopy 50 m | 39 | 0.39 | 1.19 |
+| canopy 25 m | 39 | 0.38 | 1.20 |
+| elevation | 39 | 0.44 | 1.15 |
+| null | 21 | 0.00 | 1.55 |
 | time | 21 | 0.61 | 1.03 |
-| time + canopy 50 m | 21 | 0.69 | 0.95 |
-| time + elevation | 21 | 0.72 | 0.91 |
-| time + drone surface + canopy 50 m | 21 | 0.70 | 0.98 |
+| time + canopy 50 m | 21 | 0.65 | 1.01 |
+| time + elevation | 21 | 0.71 | 0.94 |
+| time + drone surface + canopy 50 m | 21 | 0.67 | 1.03 |
 | drone surface alone | 21 | 0.10 | 1.56 |
 
 Full table: `data/derived/model_comparison.csv`.
 
 **What the data support**
-- Tree canopy within ~25–50 m is the best land-cover predictor: about **−0.4 °C per +10 % canopy** (n = 39). Impervious fraction adds little. Smaller (10 m) and larger (100 m) buffers do worse.
+- Tree canopy within ~25–50 m is the best land-cover predictor: about **−0.4 °C per +10 % canopy** (n = 39, R² 0.39). Impervious fraction adds little. Smaller (10 m) and larger (100 m) buffers do worse.
 - **Drone surface temperature does not help predict air temperature** here (adds nothing once time is in; alone R² 0.10).
 - **Time is treated as negligible.** The walk lasted 62 min and matches the drone flight window. Background air temperature barely moved: the Baltimore Inner Harbor ASOS (KDMH) read 35.0 °C at 12:53 and 35.6 °C at 13:53 EDT (+0.6 °C/h; BWI similar), small against the ~6 °C spread between stops (`data/derived/background_asos_20260701.csv`, via Iowa Environmental Mesonet). Removing that background trend slightly strengthens the elevation effect (0.076 → 0.084 °C/m). The route did descend as it went (time vs elevation r = −0.62), but since the background was stable this mostly reflects place, not time.
 - With n = 21–39 from one walk, effects are still descriptive, not causal.
@@ -121,7 +121,7 @@ Full table: `data/derived/model_comparison.csv`.
 ## Caveats
 Single walk; background drift of ~+0.6 °C/h ignored in the main models (see above).
 The sun/shade field in the original air-temperature sheet was judged unreliable by R. Dodge and is excluded from all tables, models and figures.
-Single 62-minute walk, one instrument, unshielded sensor, phone-GPS positions (several m), surface vs air at different heights, only 11 min of overlap between walk start and flight, stops 1–9/20–21/26–32 outside the thermal mosaic.
+Single 62-minute walk, one instrument, unshielded sensor, phone-GPS positions (several m), surface vs air at different heights, only 11 min of overlap between walk start and flight, 18 of the 39 walk stops (original IDs 1–9, 20–21, 26–32) outside the thermal mosaic.
 
 ## Data not in this repo
 Raw and partner data are deliberately excluded (`.gitignore`); much of it is Katie O'Meara's. They live in Ren's project folder `IALE 2027/Stony-Run-Confluence-Project/`:

@@ -5,6 +5,12 @@ S['tmin']=(pd.to_datetime(S['Time First'])-pd.Timestamp('2026-07-01 12:23')).dt.
 S=S.merge(D,on='stop'); S['surf']=S['surface_C_5m']
 W=L.pivot(index='stop',columns='radius_m',values=['canopy','imperv','water'])
 W.columns=[f'{a}{b}' for a,b in W.columns]; S=S.merge(W.reset_index(),on='stop')
+import os as _o
+_OVF=_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'..','..','data','derived','stop_overrides.csv')
+if _o.path.exists(_OVF):   # bridge-deck stops (original IDs): DEM/land cover replaced, see file
+    for _,o in pd.read_csv(_OVF).iterrows():
+        m=S.stop==o.stop_orig; S.loc[m,'dem_elev_m']=o.elev_m
+        for r in (10,25,50,100): S.loc[m,[f'canopy{r}',f'imperv{r}',f'water{r}']]=[o.canopy_frac,o.imperv_frac,o.water_frac]
 def loocv(f,d):
     e=[]
     for i in d.index:

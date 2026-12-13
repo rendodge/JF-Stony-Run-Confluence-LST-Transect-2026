@@ -32,7 +32,14 @@ G={'lst5':focal_mean(lst,5),'elev':dem,'canopy50':focal_mean(canopy,50)}
 st=gpd.read_file(FR+'/AirTempStops_InThermalFrame_20260701.shp').to_crs(crs)
 inv=~A; cols,rows=zip(*[inv*(x,y) for x,y in zip(st.geometry.x,st.geometry.y)])
 rr=np.floor(rows).astype(int); cc=np.floor(cols).astype(int)
-D=pd.DataFrame({'stop':st.stop,'air':st.air_C,**{k:g[rr,cc] for k,g in G.items()}})
+import os as _o
+_OVF=_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'..','..','data','derived','stop_overrides.csv')
+OVR=pd.read_csv(_OVF).set_index('stop_orig') if _o.path.exists(_OVF) else None   # bridge-deck stops: DEM/land cover replaced (see file)
+D=pd.DataFrame({'stop':st.stop,'stop_orig':st.stop_orig,'air':st.air_C,**{k:g[rr,cc] for k,g in G.items()}})
+if OVR is not None:
+    for so,o in OVR.iterrows():
+        m=D.stop_orig==so; D.loc[m,'elev']=o.elev_m; D.loc[m,'canopy50']=o.canopy_frac
+
 D.to_csv(OUT+'/model_split_stop_predictors.csv',index=False); print(D.round(2).to_string())
 X=D[['lst5','elev','canopy50']].values; y=D.air.values; n=len(y)
 def fit(Xt,yt):

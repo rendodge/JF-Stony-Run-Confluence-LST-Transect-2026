@@ -20,6 +20,6 @@ for i,((m,l),c) in enumerate(zip(M,cols)):
 b.set_yticks(range(len(M))); b.set_yticklabels([l for _,l in M]); b.invert_yaxis(); b.set_xlim(0,2.1)
 b.set_xlabel('Held-out error, RMSE (°C)\nmedian and IQR, 2000 random 14/7 splits')
 b.set_title('(b) Adding LST does not\nimprove predictions',loc='left',fontsize=10)
-fig.text(0.01,-0.04,"LST: thermal imaging Katie O'Meara (calibrated ±~4 °C). Air temp: R. Dodge. Surface temperature explains little of air temperature here (r = 0.30), and nothing once elevation is in the model.",fontsize=7.5)
+fig.text(0.01,-0.04,"LST: thermal imaging Katie O'Meara (calibrated ±~4 °C). Air temp: R. Dodge. Surface temperature explains little of air temperature here (r = 0.31), and nothing once elevation is in the model.",fontsize=7.5)
 fig.savefig(sys.argv[3],dpi=170,bbox_inches='tight')
 print(round(r,2),k, D[['lst5','elev']].corr().iloc[0,1])

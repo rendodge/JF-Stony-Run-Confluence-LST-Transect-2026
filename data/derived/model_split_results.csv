@@ -1,9 +1,9 @@
 model,single_split_test_RMSE,repeated_median_RMSE,repeated_IQR,pct_splits_beating_null,LOOCV_RMSE,full_fit_coefs
-LST+elev+canopy50,0.71,0.97,0.84–1.09,93.0,0.93,int=32.826; lst5=0.019; elev=0.075; canopy50=-2.552
-elev+canopy50,0.71,0.93,0.82–1.03,94.0,0.9,int=33.801; elev=0.076; canopy50=-3.001
-LST+elev,0.79,0.96,0.80–1.07,94.0,0.92,int=31.461; lst5=0.035; elev=0.079
-LST+canopy50,1.04,1.61,1.38–1.82,52.0,1.59,int=35.492; lst5=0.036; canopy50=-4.994
-elev,0.83,0.94,0.82–1.05,94.0,0.93,int=33.066; elev=0.082
-canopy50,1.07,1.51,1.30–1.72,70.0,1.5,int=37.433; canopy50=-5.911
-LST,1.02,1.58,1.35–1.80,58.0,1.56,int=32.951; lst5=0.070
+LST+elev+canopy50,0.8,0.82,0.71–0.92,96.0,0.79,int=33.260; lst5=0.013; elev=0.073; canopy50=-4.000
+elev+canopy50,0.8,0.77,0.68–0.86,97.0,0.76,int=33.941; elev=0.073; canopy50=-4.280
+LST+elev,0.89,0.89,0.73–1.02,95.0,0.86,int=31.265; lst5=0.036; elev=0.081
+LST+canopy50,1.0,1.51,1.24–1.74,67.0,1.5,int=36.122; lst5=0.026; canopy50=-6.957
+elev,0.92,0.89,0.75–1.00,95.0,0.88,int=32.917; elev=0.083
+canopy50,1.01,1.41,1.19–1.62,76.0,1.41,int=37.508; canopy50=-7.546
+LST,1.01,1.58,1.35–1.80,58.0,1.56,int=32.922; lst5=0.071
 null (train mean),1.1,1.54,1.29–1.80,,1.55,

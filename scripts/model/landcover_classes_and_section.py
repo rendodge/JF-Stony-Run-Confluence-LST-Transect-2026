@@ -31,7 +31,14 @@ GR={'canopy':[23,24,25,26,40,41,53,54],'impervious':[20,21,22,32],'turf_lowveg':
 F={k:fmean(np.where(np.isnan(lc),np.nan,np.isin(lc,v).astype(float)),50) for k,v in GR.items()}
 st=gpd.read_file(FR+'/AirTempStops_InThermalFrame_20260701.shp').to_crs(crs)
 inv=~A; cc,rr=zip(*[inv*(x,y) for x,y in zip(st.geometry.x,st.geometry.y)]); rr=np.floor(rr).astype(int); cc=np.floor(cc).astype(int)
-D=pd.DataFrame({'stop':st.stop.astype(int),'air':st.air_C,'rh':st.rh_pct,'elev':dem[rr,cc],'lst5':lst5[rr,cc],**{k+'50':F[k][rr,cc] for k in GR}})
+import os as _o
+_OVF=_o.path.join(_o.path.dirname(_o.path.abspath(__file__)),'..','..','data','derived','stop_overrides.csv')
+OVR=pd.read_csv(_OVF).set_index('stop_orig') if _o.path.exists(_OVF) else None   # bridge-deck stops: DEM/land cover replaced (see file)
+D=pd.DataFrame({'stop':st.stop.astype(int),'stop_orig':st.stop_orig.astype(int),'air':st.air_C,'rh':st.rh_pct,'elev':dem[rr,cc],'lst5':lst5[rr,cc],**{k+'50':F[k][rr,cc] for k in GR}})
+if OVR is not None:
+    for so,o in OVR.iterrows():
+        m=D.stop_orig==so; D.loc[m,['elev','canopy50','impervious50','water50','turf_lowveg50']]=[o.elev_m,o.canopy_frac,o.imperv_frac,o.water_frac,o.lowveg_frac]
+
 # ---------- (1) models ----------
 y=D.air.values; n=len(y)
 def fit(X,y): return np.linalg.lstsq(np.c_[np.ones(len(X)),X],y,rcond=None)[0]

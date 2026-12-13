@@ -1,0 +1,3 @@
+stop_orig,stop_new,elev_m,canopy_frac,imperv_frac,water_frac,lowveg_frac,reason
+10,1,50.0,0.0,1.0,0.0,0.0,"Bridge deck (per R. Dodge 2026-12-13): lidar bare-earth DEM gives ground under the bridge; deck ~50 m, pavement, no shade"
+11,2,50.0,0.0,1.0,0.0,0.0,"Bridge deck (per R. Dodge 2026-12-13): lidar bare-earth DEM gives ground under the bridge; deck ~50 m, pavement, no shade"
