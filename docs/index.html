@@ -9,8 +9,7 @@ main{max-width:1200px;margin:0 auto;padding:20px 28px 48px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:8px 0 22px}
 .k{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:14px 16px}.k b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.k span{color:var(--mut);font-size:13px}
 h2{font-size:17px;margin:28px 0 10px}.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:14px}
-.tabs button{border:1px solid var(--bd);background:#fff;padding:7px 12px;border-radius:7px;margin:0 6px 8px 0;cursor:pointer;font:inherit}
-.tabs button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid var(--bd);margin:-14px -14px 14px;padding:10px 14px 0;background:#eef1f3;border-radius:10px 10px 0 0}.tabs button{border:1px solid transparent;border-bottom:none;background:transparent;padding:10px 16px;margin:0 0 -2px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit;font-weight:600;color:var(--mut)}.tabs button:hover{color:var(--fg);background:#fff8}.tabs button.on{background:#fff;color:var(--acc);border-color:var(--bd);border-bottom:2px solid #fff;box-shadow:inset 0 3px 0 var(--acc)}.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 img{max-width:100%;display:block;margin:auto}figcaption{color:var(--mut);font-size:13px;margin-top:6px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}
 th{cursor:pointer;color:var(--mut);font-weight:600;white-space:nowrap}tr.best td{font-weight:600}
@@ -57,8 +56,8 @@ const MAPS=[["Study area","img/study_area_baltimore_sentinel2.png","Baltimore ov
 ["Land cover","img/map_rotated_landcover_CBP_2021-22.png","Chesapeake Bay Program 1 m LULC 2021/22, grouped classes.","img/section_landcover_20260701.png","Side view: share of each land-cover class across the frame width at each distance along the transect."],
 ["Predicted air temp","img/map_rotated_predicted_airtemp_EXPLORATORY.png","Exploratory: elev + canopy + LST model applied across the mosaic. Grey = outside the training range.","img/section_predicted_airtemp_20260701.png","Side view: model-predicted air temperature along the transect (median and 25–75th percentile across the frame width) and at each stop."]];
 const tabs=document.getElementById('tabs');
-MAPS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m[0];b.onclick=()=>show(i);tabs.appendChild(b);});
-function show(i){[...tabs.children].forEach((b,j)=>b.classList.toggle('on',i===j));const m=MAPS[i];mapimg.src=m[1];mapimg.alt=m[0];mapcap.textContent=m[2];secfig.hidden=!m[3];if(m[3]){secimg.src=m[3];secimg.alt=m[0]+' side view';seccap.textContent=m[4];}xfig.hidden=!m[5];if(m[5]){ximg.src=m[5];ximg.alt=m[0]+' extra figure';xcap.textContent=m[6];}}
+MAPS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m[0];b.setAttribute('role','tab');b.onclick=()=>show(i);tabs.appendChild(b);});
+function show(i){[...tabs.children].forEach((b,j)=>{b.classList.toggle('on',i===j);b.setAttribute('aria-selected',i===j)});const m=MAPS[i];mapimg.src=m[1];mapimg.alt=m[0];mapcap.textContent=m[2];secfig.hidden=!m[3];if(m[3]){secimg.src=m[3];secimg.alt=m[0]+' side view';seccap.textContent=m[4];}xfig.hidden=!m[5];if(m[5]){ximg.src=m[5];ximg.alt=m[0]+' extra figure';xcap.textContent=m[6];}}
 show(0);
 const mt=document.querySelector('#mt tbody');const best=Math.min(...MODELS.filter(m=>!m.m.startsWith('null')).map(m=>m.rep));
 MODELS.forEach(m=>{const tr=document.createElement('tr');if(m.rep===best)tr.className='best';tr.innerHTML=`<td>${m.m}</td><td>${m.s.toFixed(2)}</td><td>${m.rep.toFixed(2)}</td><td>${m.iqr}</td><td>${m.loo.toFixed(2)}</td>`;mt.appendChild(tr);});
