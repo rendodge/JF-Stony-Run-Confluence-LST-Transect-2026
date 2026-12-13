@@ -8,6 +8,9 @@ Exploratory analysis of the **July 1 2026** midday air-temperature walk (39 stop
 
 *Land surface temperature, July 1 2026, 12:18–12:48 EDT. **Thermal imaging: Katie O'Meara** (DJI Mavic 3 Thermal). Calibrated to °C from radiometric images (±~4 °C). Please credit Katie O'Meara when reusing the thermal map or raster.*
 
+## Methods
+Katie O'Meara flew a DJI Mavic 3 Thermal (M3T) on July 1 2026 at ~91–112 m above ground. The radiometric images were mosaicked into an orthomosaic (12:18–12:48 EDT, 5.8 cm pixels). The exported mosaic was an uncalibrated 8-bit greyscale display, so 16 radiometric R-JPEGs were decoded to °C with the DJI Thermal SDK (v1.4; emissivity 0.95) and registered to it, giving surface temperature = 29.6 + 0.175 × grey (R² 0.60, ±~4 °C, saturating above ~60 °C). Over the same midday window, Ren Dodge walked 39 stops (12:23–13:25 EDT) and read air temperature and relative humidity at ~1.6 m with a Protmex YT606 handheld meter (±0.5 °C, unshielded). The 21 stops inside the thermal frame are used here, with surface temperature sampled as a 5 m mean around each stop. The background air temperature at the Baltimore Inner Harbor ASOS station (KDMH) rose only ~0.6 °C per hour during the walk (34.4 → 35.0 → 35.6 °C at 11:53, 12:53 and 13:53 EDT), small next to the ~6 °C spread between stops. Walk time was therefore treated as negligible and not modelled.
+
 ## Rotated map set (thermal-mosaic frame)
 Maps share one frame: the minimum rotated rectangle around the thermal mosaic (776 × 296 m, long axis rotated 31° from east), saved as `data/frame/ThermalFrame_JonesFalls_20260701.shp` (EPSG:6488). The 21 air-temp stops inside it are in `data/frame/AirTempStops_InThermalFrame_20260701.shp` (stops 10–19, 22–25, 33–39). North arrows point off-vertical because the frame is rotated.
 - `figures/map_rotated_thermal_LST_20260701.png`: land surface temperature (thermal imaging: Katie O'Meara).
