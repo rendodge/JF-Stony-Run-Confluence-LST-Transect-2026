@@ -13,3 +13,5 @@ __pycache__/
 
 # exception: small 1 m calibrated thermal raster (credit Katie O'Meara)
 !data/derived/thermal_surfaceTemp_20260701_1m_dCx10_EPSG6488.tif
+!docs/img/stream_corridors_*.jpg
+!figures/stream_corridors_*.jpg
