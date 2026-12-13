@@ -1,0 +1,12 @@
+model,k,R2_full,repeated_median_RMSE,repeated_IQR,pct_splits_beating_null,LOOCV_RMSE,coefs
+elev,1,0.68,0.94,0.82–1.05,94.0,0.93,int=33.066; elev=0.082
+elev+canopy,2,0.72,0.93,0.82–1.03,94.0,0.9,int=33.801; elev=0.076; canopy50=-3.001
+elev+impervious,2,0.68,1.0,0.85–1.12,93.0,0.97,int=33.436; elev=0.079; impervious50=-0.419
+elev+turf/low veg,2,0.72,0.95,0.80–1.09,95.0,0.92,int=33.389; elev=0.065; turf_lowveg50=2.009
+elev+water,2,0.69,1.0,0.87–1.13,89.0,0.98,int=33.420; elev=0.076; water50=-10.556
+elev+canopy+impervious,3,0.73,0.97,0.84–1.11,93.0,0.93,int=34.875; elev=0.069; canopy50=-3.456; impervious50=-1.091
+elev+canopy+impervious+water (all LC; turf = reference),4,0.77,0.98,0.83–1.12,91.0,0.93,int=37.049; elev=0.046; canopy50=-3.883; impervious50=-2.588; water50=-22.298
+"all LC, no elevation",3,0.7,1.03,0.86–1.18,90.0,0.99,int=41.004; canopy50=-5.433; impervious50=-5.121; water50=-42.197
+canopy,1,0.18,1.51,1.30–1.72,70.0,1.5,int=37.433; canopy50=-5.911
+impervious,1,0.21,1.35,1.12–1.75,72.0,1.43,int=38.952; impervious50=-3.922
+null (mean),0,0.0,1.54,1.29–1.80,,1.55,int=36.452

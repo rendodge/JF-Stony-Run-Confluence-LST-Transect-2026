@@ -29,6 +29,30 @@ Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data
 
 **Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries nearly all the skill (+0.8 °C per 10 m; lower ground cooler), canopy adds a little (about −0.3 °C per +10 % canopy), and LST adds nothing. `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
 
+## Elevation + full land-cover classes (21 in-frame stops)
+`scripts/model/landcover_classes_and_section.py`. Elevation (USGS 3DEP 1 m) plus the fraction of each grouped CBP class within 50 m: tree canopy, impervious (roads, structures, other), turf/low vegetation (reference class), water. OLS, 2000 repeated 14/7 splits + LOOCV.
+
+| model | R² (all 21) | repeated median RMSE | LOOCV RMSE |
+|---|---|---|---|
+| elev | 0.68 | 0.94 | 0.93 |
+| elev+canopy | 0.72 | 0.93 | 0.90 |
+| elev+impervious | 0.68 | 1.00 | 0.97 |
+| elev+turf/low veg | 0.72 | 0.95 | 0.92 |
+| elev+water | 0.69 | 1.00 | 0.98 |
+| elev+canopy+impervious | 0.73 | 0.97 | 0.93 |
+| elev+canopy+impervious+water (all LC; turf = reference) | 0.77 | 0.98 | 0.93 |
+| all LC, no elevation | 0.70 | 1.03 | 0.99 |
+| canopy | 0.18 | 1.51 | 1.50 |
+| impervious | 0.21 | 1.35 | 1.43 |
+| null (mean) | 0.00 | 1.54 | 1.55 |
+
+**Reading it.** Adding land-cover classes raises in-sample R² (0.68 → 0.77 with all classes) but not out-of-sample skill: every model with elevation lands at ~0.9–1.0 °C held-out error, and elevation + canopy is still the best (LOOCV 0.90). Land cover alone (no elevation) does about as well as elevation alone because impervious and turf fractions track elevation (r = −0.51 and +0.65): the low ground here is the paved valley floor. With 21 stops, the land-cover classes can't be separated from elevation. Full table: `data/derived/model_landcover_classes_results.csv`.
+
+## Valley side view
+![cross section](figures/cross_section_valley_elev_airtemp_20260701.png)
+
+A transect along the frame's long axis (WSW → ENE, rotated 31°) crosses the Jones Falls valley. The elevation profile along the line is drawn with the elevation range across the full frame width. All 21 in-frame stops are projected perpendicularly onto the line. Air temperature is on the right axis with a centred 5-stop moving average. Air temp follows the valley: ~38 °C on the western upland and Druid Lake embankment, ~35 °C on the valley floor near the stream, ~36 °C on the eastern terrace. Per-stop distances and offsets: `data/derived/cross_section_stops.csv`.
+
 ## Dashboard
 `docs/index.html`: a one-page summary (key numbers, map tabs, model table, sortable stop table). Served by GitHub Pages from `main` / `docs`.
 

@@ -29,12 +29,17 @@ th{cursor:pointer;color:var(--mut);font-weight:600;white-space:nowrap}tr.best td
 </div>
 <h2>Maps (same frame, rotated 31° to the mosaic)</h2>
 <div class="card"><div class="tabs" id="tabs"></div><figure style="margin:0"><img id="mapimg" alt=""><figcaption id="mapcap"></figcaption></figure></div>
+<h2>Valley side view</h2>
+<div class="card"><img src="img/cross_section_valley_elev_airtemp_20260701.png" alt="Cross-section of the Jones Falls valley with elevation profile and air temperature at each stop"><figcaption>Transect along the frame's long axis (WSW → ENE). All 21 stops projected onto the line; air temp (right axis) with a 5-stop moving average. Air is ~38 °C on the western upland, ~35 °C on the valley floor, ~36 °C on the eastern terrace.</figcaption></div>
 <h2>Models</h2>
 <div class="two">
 <div class="card"><table id="mt"><thead><tr><th>model</th><th>single split</th><th>repeated median</th><th>IQR</th><th>LOOCV</th></tr></thead><tbody></tbody></table>
 <p class="note">RMSE in °C on held-out stops. Single split = 14 train / 7 test (seed 42). Repeated = 2000 random 14/7 splits. With n = 21 trust the repeated and LOOCV columns.</p></div>
 <div class="card"><figure style="margin:0"><img src="img/calibration_gray_to_C.png" alt="calibration"><figcaption>Thermal mosaic calibrated to °C from 16 radiometric images (±~4 °C).</figcaption></figure></div>
 </div>
+<h2>Elevation + land-cover classes</h2>
+<div class="card"><table><thead><tr><th>model</th><th>R² (all 21)</th><th>repeated median RMSE</th><th>LOOCV RMSE</th></tr></thead><tbody><tr><td>elev</td><td>0.68</td><td>0.94</td><td>0.93</td></tr><tr><td>elev+canopy</td><td>0.72</td><td>0.93</td><td>0.90</td></tr><tr><td>elev+impervious</td><td>0.68</td><td>1.00</td><td>0.97</td></tr><tr><td>elev+turf/low veg</td><td>0.72</td><td>0.95</td><td>0.92</td></tr><tr><td>elev+water</td><td>0.69</td><td>1.00</td><td>0.98</td></tr><tr><td>elev+canopy+impervious</td><td>0.73</td><td>0.97</td><td>0.93</td></tr><tr><td>elev+canopy+impervious+water (all LC; turf = reference)</td><td>0.77</td><td>0.98</td><td>0.93</td></tr><tr><td>all LC, no elevation</td><td>0.70</td><td>1.03</td><td>0.99</td></tr><tr><td>canopy</td><td>0.18</td><td>1.51</td><td>1.50</td></tr><tr><td>impervious</td><td>0.21</td><td>1.35</td><td>1.43</td></tr><tr><td>null (mean)</td><td>0.00</td><td>1.54</td><td>1.55</td></tr></tbody></table>
+<p class="note">Land-cover fractions within 50 m (CBP 1 m LULC 2021/22): canopy, impervious, turf/low vegetation (reference), water. More classes raise in-sample R² but not held-out skill; elevation + canopy stays best. Impervious and turf fractions track elevation (r = −0.51, +0.65), so with 21 stops they can't be separated from it.</p></div>
 <h2>Relationships</h2>
 <div class="card"><img src="img/landcover_model_20260701.png" alt="land cover model"><figcaption>Left: buffer-size sensitivity. Middle: air temp vs canopy (colour = RH). Right: air temp vs elevation (colour = canopy).</figcaption></div>
 <h2>Stops</h2>
