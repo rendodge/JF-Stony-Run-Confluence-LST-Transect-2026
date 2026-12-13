@@ -1,0 +1,57 @@
+"""Is it cooler by the stream? Air temp (21 walk stops) and drone LST (every pixel in the thermal frame) vs distance to the
+open Jones Falls channel (USGS NHD flowline, FType 460). Druid Lake's artificial path is excluded; distance to the buried
+Stony Run (NHD connector, FType 334) is reported for the stops for reference.
+Usage: cooler_by_stream.py <repo_root> <NHDFlowline.shp> <out.png> <out_stops.csv> <out_bins.csv>"""
+import sys, json, numpy as np, pandas as pd, geopandas as gpd, rasterio, shapely, matplotlib
+from scipy import stats
+matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import os as _os, sys as _sys; _sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..')); import figstyle
+from statsmodels.formula.api import ols
+R,NHD,OUT,OS,OB=sys.argv[1:6]; FT=0.3048006096
+fl=gpd.read_file(NHD).to_crs(6488)
+frame=gpd.read_file(R+'/data/frame/ThermalFrame_JonesFalls_20260701.shp').to_crs(6488).iloc[0].geometry
+near=fl[fl.intersects(frame.buffer(1500/FT))]
+JF=near[(near.gnis_name=='Jones Falls')&(near.ftype==460)].union_all()
+SR=near[(near.gnis_name=='Stony Run')&(near.ftype==334)].union_all()
+# stops
+st=gpd.read_file(R+'/data/frame/AirTempStops_InThermalFrame_20260701.shp').to_crs(6488)
+S=pd.read_csv(R+'/data/derived/model_split_stop_predictors.csv')
+g={int(s):geom for s,geom in zip(st.stop,st.geometry)}
+S['d_stream_m']=[round(JF.distance(g[s])*FT,1) for s in S.stop]
+S['d_stony_buried_m']=[round(SR.distance(g[s])*FT,1) for s in S.stop]
+S.round(3).to_csv(OS,index=False)
+NEAR=20
+n,f=S.air[S.d_stream_m<NEAR],S.air[S.d_stream_m>=NEAR]
+r,p=stats.spearmanr(S.d_stream_m,S.air)
+print(f"air: within {NEAR} m median {n.median():.1f} (n{len(n)}) vs {f.median():.1f} (n{len(f)}); spearman {r:.2f} p {p:.3g}")
+m=ols('air~d_stream_m+elev',S).fit(); print('air ~ dist + elev', m.params.round(4).to_dict(), m.pvalues.round(3).to_dict())
+print('r(dist, elev) =',round(np.corrcoef(S.d_stream_m,S.elev)[0,1],2))
+# LST pixels
+with rasterio.open(R+'/data/derived/thermal_surfaceTemp_20260701_1m_dCx10_EPSG6488.tif') as s: a=s.read(1).astype(float); T=s.transform
+rr,cc=np.nonzero(a!=-9999); x,y=rasterio.transform.xy(T,rr,cc)
+pts=shapely.points(np.array(x),np.array(y)); inn=shapely.contains(frame,pts)
+d=shapely.distance(JF,pts[inn])*FT; t=a[rr,cc][inn]/10
+edges=[0,10,20,40,60,100,200,400,900]; rows=[]
+for lo,hi in zip(edges[:-1],edges[1:]):
+    k=(d>=lo)&(d<hi); q=np.percentile(t[k],[25,50,75]); rows.append(dict(lo=lo,hi=hi,n_px=int(k.sum()),q25=q[0],median=q[1],q75=q[2]))
+B=pd.DataFrame(rows).round(2); B.to_csv(OB,index=False); print(B)
+ln,lf=np.median(t[d<NEAR]),np.median(t[d>=NEAR]); print(f"LST within {NEAR} m {ln:.1f} vs beyond {lf:.1f}")
+fig,ax=plt.subplots(1,2,figsize=(13,5.8))
+A=ax[0]; A.axvspan(0,NEAR,color='#2c7bb6',alpha=.12,lw=0)
+A.scatter(S.d_stream_m,S.air,s=70,c='#c0392b',edgecolor='k',lw=.4,zorder=3)
+for _,q in S.iterrows(): A.annotate(int(q.stop),(q.d_stream_m,q.air),xytext=(4,3),textcoords='offset points',fontsize=7)
+A.hlines([n.median(),f.median()],[0,NEAR],[NEAR,S.d_stream_m.max()+10],colors='#2c7bb6',lw=3)
+A.set_xlabel('Distance to Jones Falls channel (m)'); A.set_ylabel('Air temperature (°C)')
+A.set_title(f'Air: {f.median()-n.median():.1f} °C cooler within {NEAR} m\n(median of stops, near vs the rest)',fontsize=10); A.grid(alpha=.3)
+A=ax[1]; A.axvspan(-0.5,1.5,color='#2c7bb6',alpha=.12,lw=0)
+mid=np.arange(len(B)); lab=[f'{lo}–{hi}' for lo,hi in zip(B.lo,B.hi)]
+A.fill_between(mid,B.q25,B.q75,color='#e67e22',alpha=.25,step=None,label='25–75th percentile')
+A.plot(mid,B['median'],'o-',color='#d35400',lw=2,label='median')
+A.axhline(np.median(t),color='k',ls='--',lw=1,label='whole-frame median')
+A.set_xticks(mid); A.set_xticklabels(lab,rotation=35,ha='right'); A.set_xlim(-0.5,len(B)-0.5)
+A.set_xlabel('Distance to Jones Falls channel (m, bins)'); A.set_ylabel('Drone surface temperature (°C)')
+A.set_title(f'Surface: {lf-ln:.1f} °C cooler within {NEAR} m\n(all {len(t):,} pixels in the frame)',fontsize=10)
+A.legend(loc='lower right',fontsize=8); A.grid(alpha=.3)
+fig.suptitle('Is it cooler by the stream? Yes, in the air and on the surface',fontsize=13,fontweight='bold')
+fig.text(0.01,0.0,f"Blue band = within {NEAR} m of the open Jones Falls channel (USGS NHD). Air: handheld YT606 at ~1.6 m, 12:35–13:25 EDT. Surface: calibrated drone LST, 12:18–12:48 EDT, ±~4 °C. July 1 2026. The stream is also the lowest ground, so in the air the stream effect and the elevation effect are the same signal.",fontsize=7.5)
+fig.savefig(OUT,dpi=150)

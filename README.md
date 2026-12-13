@@ -11,6 +11,20 @@ Exploratory analysis of the **July 1 2026** midday air-temperature walk (39 stop
 ## Methods
 Katie O'Meara flew a DJI Mavic 3 Thermal (M3T) on July 1 2026 at ~91–112 m above ground. The radiometric images were mosaicked into an orthomosaic (12:18–12:48 EDT, 5.8 cm pixels). The exported mosaic was an uncalibrated 8-bit greyscale display, so 16 radiometric R-JPEGs were decoded to °C with the DJI Thermal SDK (v1.4; emissivity 0.95) and registered to it, giving surface temperature = 29.6 + 0.175 × grey (R² 0.60, ±~4 °C, saturating above ~60 °C). Over the same midday window, Ren Dodge walked 39 stops (12:23–13:25 EDT) and read air temperature and relative humidity at ~1.6 m with a Protmex YT606 handheld meter (±0.5 °C, unshielded). The 21 stops inside the thermal frame are used here, with surface temperature sampled as a 5 m mean around each stop. The background air temperature at the Baltimore Inner Harbor ASOS station (KDMH) rose only ~0.6 °C per hour during the walk (34.4 → 35.0 → 35.6 °C at 11:53, 12:53 and 13:53 EDT), small next to the ~6 °C spread between stops. Walk time was therefore treated as negligible and not modelled.
 
+
+## Is it cooler by the stream?
+
+Yes, in both the air and on the surface (`scripts/model/cooler_by_stream.py`, figure `figures/cooler_by_stream_20260701.png`).
+
+- **Air:** the 3 stops within 20 m of the open Jones Falls channel (16–18) had a median of 34.6 °C, against 36.5 °C for the other 18. Air temperature rises with distance from the stream (Spearman ρ = 0.61, p = 0.003).
+  - The stream is also the valley floor (r(distance, elevation) = 0.81). Once elevation is in the model, distance adds nothing significant (p = 0.14).
+  - So in the air, "by the stream" and "low ground" are the same signal.
+- **Surface:** for all ~193k drone pixels in the frame, median LST is 41 °C within 20 m of the channel and 49 °C beyond it.
+  - LST peaks at 20–40 m (54.5 °C), where roads and I-83 parallel the stream.
+  - Bins are in `data/derived/LST_by_stream_distance_bins.csv`.
+- The stream line is the NHD flowline for the Jones Falls (FType 460). The buried Stony Run (FType 334) and Druid Lake's artificial path are excluded.
+  - Per-stop distances are in `data/derived/stops_distance_to_stream.csv`.
+
 ## Rotated map set (thermal-mosaic frame)
 Maps share one frame: the minimum rotated rectangle around the thermal mosaic (776 × 296 m, long axis rotated 31° from east), saved as `data/frame/ThermalFrame_JonesFalls_20260701.shp` (EPSG:6488). The 21 air-temp stops inside it are in `data/frame/AirTempStops_InThermalFrame_20260701.shp` (renumbered 1–21 in walk order; original IDs 10–19, 22–25, 33–39 are kept in the `stop_orig` field and in `data/frame/stop_renumber_crosswalk.csv`). Stops 1 and 2 (original 10 and 11) were on a bridge deck: the lidar bare-earth DEM gives the ground under the bridge, so their elevation is set to 50 m with pavement land cover and no canopy (`data/derived/stop_overrides.csv`, applied in every model). North arrows point off-vertical because the frame is rotated.
 - `figures/map_rotated_thermal_LST_20260701.png`: land surface temperature (thermal imaging: Katie O'Meara).
