@@ -95,7 +95,7 @@ All figures use the shared style in `scripts/figstyle.py` (text scaled 2×, foot
 Air temp follows the valley: ~38 °C on the western upland, ~35 °C on the valley floor, ~36 °C on the eastern terrace. LST swings far more and tracks air only loosely (r = 0.31). The earlier combined figure (`figures/cross_section_valley_elev_airtemp_20260701.png`, LST shifted by 13.4 °C onto the air axis) is kept but superseded.
 
 ## Dashboard
-`docs/index.html`: a one-page summary (key numbers, map tabs, model table, sortable stop table). Served by GitHub Pages from `main` / `docs`.
+`docs/index.html`: a single scrolling page. It has the answer, key numbers, and jump buttons to sections for study area, surface, air, land cover, modelled air temperature (with model tables), citywide corridors, methods, and stop data. Served by GitHub Pages from `main` / `docs`.
 
 ## Layout
 - `scripts/thermal/`: clip Katie's mosaic to the study boundary (`build.py`), decode R-JPEGs with the DJI Thermal SDK v1.4 (`decall.py`), register images to the mosaic (`reg.py`), fit gray→°C (`fit.py`, `cal.py`), figures (`calfig.py`, `fig_c3.py`, `thermal_map.py`).
