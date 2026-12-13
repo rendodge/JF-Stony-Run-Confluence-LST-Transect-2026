@@ -36,6 +36,10 @@ Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data
 
 `scripts/model/lst_no_gain_fig.py`: (a) air vs LST at the 21 stops (r = 0.30); (b) held-out error with and without LST.
 
+![land cover vs LST](figures/landcover_vs_LST_300pts_20260701.png)
+
+`scripts/model/landcover_vs_lst_points.py`: 300 random points in the frame. Land-cover class explains 47% of drone LST variance (water 35 °C … roads 54 °C median); −1.3 °C per +10 % canopy within 10 m. Land cover predicts surface temperature well, even though surface temperature does not predict air temperature. Points: `data/derived/landcover_vs_LST_300pts.csv`.
+
 ## Elevation + full land-cover classes (21 in-frame stops)
 `scripts/model/landcover_classes_and_section.py`. Elevation (USGS 3DEP 1 m) plus the fraction of each grouped CBP class within 50 m: tree canopy, impervious (roads, structures, other), turf/low vegetation (reference class), water. OLS, 2000 repeated 14/7 splits + LOOCV.
 
