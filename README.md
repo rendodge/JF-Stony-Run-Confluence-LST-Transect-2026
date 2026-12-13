@@ -32,6 +32,10 @@ Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data
 
 **Reading it.** With n = 21 one split is noisy, so the repeated-split and LOOCV numbers are the ones to trust. Elevation carries nearly all the skill (+0.8 °C per 10 m; lower ground cooler), canopy adds a little (about −0.3 °C per +10 % canopy), and LST adds nothing. `figures/map_rotated_predicted_airtemp_EXPLORATORY.png` applies the full model across the mosaic; grey areas are outside the training range (e.g. Druid Lake, dense canopy) and should not be read.
 
+![LST adds no skill](figures/lst_no_gain_airtemp_20260701.png)
+
+`scripts/model/lst_no_gain_fig.py`: (a) air vs LST at the 21 stops (r = 0.30); (b) held-out error with and without LST.
+
 ## Elevation + full land-cover classes (21 in-frame stops)
 `scripts/model/landcover_classes_and_section.py`. Elevation (USGS 3DEP 1 m) plus the fraction of each grouped CBP class within 50 m: tree canopy, impervious (roads, structures, other), turf/low vegetation (reference class), water. OLS, 2000 repeated 14/7 splits + LOOCV.
 
