@@ -48,10 +48,22 @@ Single split: test stops 17, 22, 24, 33, 34, 35, 39 (seed 42). Full table: `data
 
 **Reading it.** Adding land-cover classes raises in-sample R² (0.68 → 0.77 with all classes) but not out-of-sample skill: every model with elevation lands at ~0.9–1.0 °C held-out error, and elevation + canopy is still the best (LOOCV 0.90). Land cover alone (no elevation) does about as well as elevation alone because impervious and turf fractions track elevation (r = −0.51 and +0.65): the low ground here is the paved valley floor. With 21 stops, the land-cover classes can't be separated from elevation. Full table: `data/derived/model_landcover_classes_results.csv`.
 
-## Valley side view
-![cross section](figures/cross_section_valley_elev_airtemp_20260701.png)
+## Study area
+![study area](figures/study_area_baltimore_sentinel2.png)
 
-A transect along the frame's long axis (WSW → ENE, rotated 31°) crosses the Jones Falls valley. The elevation profile along the line is drawn with the elevation range across the full frame width. All 21 in-frame stops are projected perpendicularly onto the line. Air temperature is on the right axis with a centred 5-stop moving average. Air temp follows the valley: ~38 °C on the western upland and Druid Lake embankment, ~35 °C on the valley floor near the stream, ~36 °C on the eastern terrace. Drone LST (orange) is shifted down by 13.4 °C, its mean excess over air at the stops, so both share the air-temp axis. Shown as the across-frame median along the line (25 m mean), at the stops, and as a 5-stop moving average. LST swings much more than air (≈25–50 °C after the shift) and tracks it only loosely (r = 0.31): both dip on the valley floor, but the eastern terrace is hot at the surface and not in the air. Per-stop values: `data/derived/cross_section_stops.csv`.
+`scripts/maps/study_area.py`. Baltimore overview and study-area detail on Copernicus Sentinel-2 L2A true colour (31 May 2026, 10 m, Element 84 / AWS Open Data), with USGS NHD streams, the thermal-mosaic frame, the 21 stops and the valley transect. (OSM tiles and higher-resolution imagery hosts weren't reachable from the build environment.)
+
+## Valley side views
+`scripts/model/section_panels.py`. A transect along the frame's long axis (WSW → ENE, rotated 31°) crosses the Jones Falls valley; every panel shows the 1 m ground profile along it plus the elevation range across the full frame width, with all 21 stops projected onto the line.
+
+| panel | file |
+|---|---|
+| Drone LST (median across frame + at stops + 5-stop moving average) | `figures/section_LST_20260701.png` |
+| Air temperature (stops + 5-stop moving average) | `figures/section_airtemp_20260701.png` |
+| Land-cover class shares across the frame width | `figures/section_landcover_20260701.png` |
+| Model-predicted air temp (LST + elev + canopy50) | `figures/section_predicted_airtemp_20260701.png` |
+
+Air temp follows the valley: ~38 °C on the western upland, ~35 °C on the valley floor, ~36 °C on the eastern terrace. LST swings far more and tracks air only loosely (r = 0.31). The earlier combined figure (`figures/cross_section_valley_elev_airtemp_20260701.png`, LST shifted by 13.4 °C onto the air axis) is kept but superseded.
 
 ## Dashboard
 `docs/index.html`: a one-page summary (key numbers, map tabs, model table, sortable stop table). Served by GitHub Pages from `main` / `docs`.
